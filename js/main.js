@@ -50,7 +50,7 @@
   const heroDatEl = $('[data-wedding-date]');
   if (heroDatEl) {
     // Read from HTML data attribute so it's easy to change in one place
-    const weddingDateStr = heroDatEl.dataset.weddingDate; // e.g. "2026-07-11"
+    const weddingDateStr = heroDatEl.dataset.weddingDate; // e.g. "2026-06-10"
     // 17:00 Moscow time (UTC+3)
     const weddingDate = new Date(weddingDateStr + 'T17:00:00+03:00');
 
