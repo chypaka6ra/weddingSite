@@ -1,244 +1,329 @@
-/* ═══════════════════════════════════════════════════════════════
-   WEDDING INVITATION — main.js
-   Василий & Мария · 10.06.2026
-   ═══════════════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════════
+   WEDDING INVITATION — main.js (Scrapbook Style)
+   Rainbow letters, snake timeline, ribbon tear animation
+   ═══════════════════════════════════════════════════════════════════ */
 
 (function () {
   'use strict';
 
   /* ── HELPERS ──────────────────────────────────────────────── */
-  const $ = (sel, ctx = document) => ctx.querySelector(sel);
+  const $  = (sel, ctx = document) => ctx.querySelector(sel);
+  const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
 
-  /* ════════════════════════════════════════════════════════════
-     NAVIGATION
-     ════════════════════════════════════════════════════════════ */
-  const nav       = $('#nav');
-  const navToggle = $('#navToggle');
-  const navLinks  = $('#navLinks');
-  const navOverlay= $('#navOverlay');
+  const colors = ['#9B59B6', '#3498DB', '#1ABC9C', '#F1C40F', '#E67E22', '#E91E63', '#E74C3C'];
 
-  function closeMenu() {
-    navLinks.classList.remove('open');
-    navToggle.classList.remove('open');
-    navOverlay.classList.remove('open');
-    document.body.style.overflow = '';
+  /* ── RAINBOW TEXT ───────────────────────────────────────────── */
+  function applyRainbow(element) {
+    if (!element) return;
+    const text = element.textContent;
+    element.textContent = '';
+    let colorIdx = 0;
+
+    for (const char of text) {
+      if (char === ' ' || char === '!' || char === '?' || char === '&') {
+        // Skip coloring for spaces and special chars
+        const sp = document.createElement('span');
+        sp.textContent = char;
+        element.appendChild(sp);
+      } else {
+        const span = document.createElement('span');
+        span.textContent = char;
+        span.style.color = colors[colorIdx % colors.length];
+        element.appendChild(span);
+        colorIdx++;
+      }
+    }
   }
 
-  if (navToggle) {
-    navToggle.addEventListener('click', () => {
-      const open = navLinks.classList.toggle('open');
-      navToggle.classList.toggle('open', open);
-      navOverlay.classList.toggle('open', open);
-      document.body.style.overflow = open ? 'hidden' : '';
-    });
+  function initRainbowText() {
+    $$('.rainbow-hand').forEach(el => applyRainbow(el));
   }
-  if (navOverlay) navOverlay.addEventListener('click', closeMenu);
-  document.querySelectorAll('.nav-links a').forEach(a =>
-    a.addEventListener('click', closeMenu)
-  );
 
-  /* Sticky nav */
-  window.addEventListener('scroll', () => {
-    if (nav) nav.classList.toggle('scrolled', window.scrollY > 60);
-  }, { passive: true });
+  /* ── SNAKE TIMELINE ──────────────────────────────────────── */
+  function drawSnakeTimeline() {
+    const wrap = $('#timelineWrap');
+    if (!wrap) return;
 
-  /* ════════════════════════════════════════════════════════════
-     RIBBON TEAR ANIMATION
-     ════════════════════════════════════════════════════════════
+    const items = $$('.tl-item', wrap);
+    if (items.length < 2) return;
 
-     Timeline (total ≈ 2 s):
-       0.0 s  → animation starts
-       0.0–0.7 s → left & right ribbon strips fly outward
-       0.5–1.0 s → heart scales up (via CSS transition-delay)
-       0.9–1.3 s → ribbon strips fade out (opacity transition)
-       0.95–1.35 s → heart fades out
-       1.3–1.9 s → date fades + scales in (revealed class)
-  ════════════════════════════════════════════════════════════ */
-  function initRibbonTear() {
-    const scene   = $('#ribbonScene');
-    const overlay = $('#ribbonOverlay');
-    const dateEl  = $('#ribbonDate');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'snake-svg');
+    svg.setAttribute('viewBox', '0 0 600 1200');
+    svg.setAttribute('preserveAspectRatio', 'none');
+    wrap.appendChild(svg);
 
-    if (!scene || !overlay || !dateEl) return;
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', '#C4868A');
+    path.setAttribute('stroke-width', '2');
+    path.setAttribute('opacity', '0.4');
 
-    let triggered = false;
+    let pathD = '';
+    const startX = 0;
+    let y = 0;
 
-    function triggerTear() {
-      if (triggered) return;
-      triggered = true;
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      const isLeft = item.classList.contains('tl-left');
+      const x = isLeft ? 50 : 550;
 
-      // Short pause so user can first see the intact ribbon
-      setTimeout(() => {
-        // 1. Tear ribbons apart (CSS transition handles the movement)
-        overlay.classList.add('torn');
+      if (i === 0) {
+        pathD += `M ${x} ${y}`;
+      } else {
+        // Bezier curve
+        const prevIsLeft = items[i - 1].classList.contains('tl-left');
+        const prevX = prevIsLeft ? 50 : 550;
+        const midX = (prevX + x) / 2;
+        const midY = y - 30;
 
-        // 2. Reveal the date after ribbons have cleared (CSS transition-delay: 1.3s)
-        //    We add the class to give the CSS its cue
-        setTimeout(() => {
-          dateEl.classList.add('revealed');
-        }, 1300);
+        pathD += ` C ${prevX} ${y - 60}, ${midX} ${midY}, ${x} ${y}`;
+      }
 
-      }, 1500); // 1.5 s pause before tear starts
+      y += 140;
     }
 
-    // Trigger when the ribbon scene scrolls into view
+    path.setAttribute('d', pathD);
+    svg.appendChild(path);
+  }
+
+  /* ── RIBBON TEAR ANIMATION ───────────────────────────────── */
+  function initRibbonTear() {
+    const ribbonScene = $('#ribbonScene');
+    if (!ribbonScene) return;
+
+    if (!('IntersectionObserver' in window)) {
+      // Fallback: trigger immediately
+      triggerRibbonTear();
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            triggerRibbonTear();
+            observer.unobserve(ribbonScene);
+          }
+        });
+      },
+      { threshold: 0.3 }
+    );
+
+    observer.observe(ribbonScene);
+  }
+
+  function triggerRibbonTear() {
+    const overlay = $('#ribbonOverlay');
+    const dateEl = $('#ribbonDate');
+
+    if (!overlay) return;
+
+    // Tear ribbon after 1.5s
+    setTimeout(() => {
+      overlay.classList.add('torn');
+    }, 1500);
+
+    // Reveal date after 2.8s (1.5s + 1.3s)
+    setTimeout(() => {
+      if (dateEl) dateEl.classList.add('revealed');
+    }, 2800);
+  }
+
+  /* ── FADE-IN SECTIONS ON SCROLL ─────────────────────────── */
+  function initFadeSections() {
+    const fadeEls = $$('.fade-section');
+    if (!fadeEls.length) return;
+
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver(
-        (entries) => {
+        entries => {
           entries.forEach(e => {
             if (e.isIntersecting) {
-              triggerTear();
+              e.target.classList.add('visible');
               io.unobserve(e.target);
             }
           });
         },
-        { threshold: 0.25 }
+        { threshold: 0.1 }
       );
-      io.observe(scene);
+      fadeEls.forEach(el => io.observe(el));
     } else {
-      // Fallback: trigger immediately
-      triggerTear();
+      fadeEls.forEach(el => el.classList.add('visible'));
     }
   }
 
-  initRibbonTear();
+  /* ── NAVIGATION ─────────────────────────────────────────── */
+  const nav       = $('#nav');
+  const navToggle = $('#navToggle');
+  const navLinks  = $('#navLinks');
 
-  /* ════════════════════════════════════════════════════════════
-     FADE-IN SECTIONS ON SCROLL
-     ════════════════════════════════════════════════════════════ */
-  const fadeSections = document.querySelectorAll('.fade-section');
+  function initNav() {
+    if (!navToggle || !navLinks) return;
 
-  if ('IntersectionObserver' in window && fadeSections.length) {
-    const fadeIO = new IntersectionObserver(
-      (entries) => {
-        entries.forEach(e => {
-          if (e.isIntersecting) {
-            e.target.classList.add('visible');
-            fadeIO.unobserve(e.target);
-          }
-        });
-      },
-      { threshold: 0.1 }
-    );
-    fadeSections.forEach(el => fadeIO.observe(el));
-  } else {
-    fadeSections.forEach(el => el.classList.add('visible'));
+    function closeMenu() {
+      navLinks.classList.remove('show');
+      navToggle.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    navToggle.addEventListener('click', () => {
+      const isOpen = navLinks.classList.toggle('show');
+      navToggle.classList.toggle('active', isOpen);
+      document.body.style.overflow = isOpen ? 'hidden' : '';
+    });
+
+    $$('a', navLinks).forEach(a => {
+      a.addEventListener('click', closeMenu);
+    });
+
+    // Show nav on scroll
+    let lastScroll = 0;
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      if (nav) nav.classList.toggle('show', y > 100);
+      lastScroll = y;
+    }, { passive: true });
   }
 
-  /* ════════════════════════════════════════════════════════════
-     SMOOTH ANCHOR SCROLL (graceful degradation for older browsers)
-     ════════════════════════════════════════════════════════════ */
-  document.querySelectorAll('a[href^="#"]').forEach(a => {
-    a.addEventListener('click', e => {
-      const id = a.getAttribute('href').slice(1);
-      if (!id) return;
-      const target = document.getElementById(id);
-      if (!target) return;
-      e.preventDefault();
-      const offset = nav ? nav.offsetHeight + 12 : 0;
-      const top = target.getBoundingClientRect().top + window.scrollY - offset;
-      window.scrollTo({ top, behavior: 'smooth' });
-    });
-  });
+  /* ── RSVP FORM ──────────────────────────────────────────── */
+  const form        = $('#rsvpForm');
+  const successEl   = $('#rsvpSuccess');
+  const declineEl   = $('#rsvpDecline');
+  const eventsGroup = $('#eventsGroup');
+  const guestGroup  = $('#guestGroup');
+  const submitBtn   = $('#submitBtn');
 
-  /* ════════════════════════════════════════════════════════════
-     RSVP FORM
-     ════════════════════════════════════════════════════════════ */
-  const form         = $('#rsvpForm');
-  const successEl    = $('#rsvpSuccess');
-  const declineEl    = $('#rsvpDecline');
-  const eventsGroup  = $('#eventsGroup');
-  const guestGroup   = $('#guestCountGroup');
-  const submitBtn    = $('#submitBtn');
+  const FORMSPREE_CONFIGURED = form && !form.action.includes('YOUR_FORM_ID');
 
-  if (form) {
-    const FORMSPREE_OK = !form.action.includes('YOUR_FORM_ID');
+  function initRSVPForm() {
+    if (!form) return;
 
-    // Show/hide conditional fields based on attendance selection
-    form.querySelectorAll('input[name="attendance"]').forEach(r => {
+    const radios = $$('input[name="attendance"]', form);
+
+    radios.forEach(r => {
       r.addEventListener('change', () => {
-        const yes = r.value === 'yes' && r.checked;
-        if (eventsGroup) eventsGroup.style.display = yes ? '' : 'none';
-        if (guestGroup)  guestGroup.style.display  = yes ? '' : 'none';
+        const attending = r.value === 'yes' && r.checked;
+        if (eventsGroup) eventsGroup.style.display = attending ? '' : 'none';
+        if (guestGroup)  guestGroup.style.display = attending ? '' : 'none';
       });
     });
 
-    /* Validation */
-    function clearErrors() {
-      form.querySelectorAll('.fg-error').forEach(el => { el.textContent = ''; });
-    }
-    function setError(id, msg) {
-      const el = document.getElementById(id);
-      if (el) el.textContent = msg;
-    }
-    function validate() {
-      let ok = true;
-      clearErrors();
-      const name = form.querySelector('#rsvpName');
-      if (name && !name.value.trim()) {
-        setError('nameError', 'Пожалуйста, укажите ваше имя.');
-        ok = false;
-      }
-      const att = form.querySelector('input[name="attendance"]:checked');
-      if (!att) {
-        setError('attendanceError', 'Пожалуйста, выберите вариант.');
-        ok = false;
-      }
-      return ok;
+    if (eventsGroup) eventsGroup.style.display = 'none';
+    if (guestGroup)  guestGroup.style.display = 'none';
+
+    form.addEventListener('submit', handleFormSubmit);
+  }
+
+  async function handleFormSubmit(e) {
+    e.preventDefault();
+
+    const name = $('#rsvpName', form).value.trim();
+    if (!name) {
+      const err = $('#nameError');
+      if (err) err.textContent = 'Пожалуйста, укажите ваше имя.';
+      return;
     }
 
-    /* Submit */
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!validate()) return;
+    const att = $('input[name="attendance"]:checked', form);
+    if (!att) {
+      const err = $('#attendanceError');
+      if (err) err.textContent = 'Пожалуйста, выберите вариант ответа.';
+      return;
+    }
 
-      const isYes = form.querySelector('input[name="attendance"]:checked')?.value === 'yes';
+    const isYes = att.value === 'yes';
 
-      if (!FORMSPREE_OK) {
-        // Formspree not configured — save locally and show result
-        try {
-          const prev = JSON.parse(localStorage.getItem('wedding_rsvp') || '[]');
-          prev.push({ ts: new Date().toISOString(), name: form.querySelector('#rsvpName').value });
-          localStorage.setItem('wedding_rsvp', JSON.stringify(prev));
-        } catch (_) { /* storage unavailable */ }
-        showResult(isYes);
-        return;
-      }
+    if (!FORMSPREE_CONFIGURED) {
+      try {
+        const entry = {
+          ts: new Date().toISOString(),
+          name: name,
+          attendance: isYes ? 'yes' : 'no',
+        };
+        const prev = JSON.parse(localStorage.getItem('rsvp_responses') || '[]');
+        prev.push(entry);
+        localStorage.setItem('rsvp_responses', JSON.stringify(prev));
+      } catch (_) { }
+      showRSVPResult(isYes);
+      return;
+    }
 
+    if (submitBtn) {
       submitBtn.disabled = true;
       submitBtn.textContent = 'Отправка…';
+    }
 
-      try {
-        const res = await fetch(form.action, {
-          method: 'POST',
-          body: new FormData(form),
-          headers: { Accept: 'application/json' },
-        });
+    try {
+      const data = new FormData(form);
+      const res = await fetch(form.action, {
+        method: 'POST',
+        body: data,
+        headers: { Accept: 'application/json' },
+      });
 
-        if (res.ok) {
-          showResult(isYes);
-        } else {
-          const body = await res.json().catch(() => ({}));
-          const msg  = body.errors?.map(e => e.message).join(', ') || 'Ошибка. Попробуйте ещё раз.';
-          alert(msg);
+      if (res.ok) {
+        showRSVPResult(isYes);
+      } else {
+        const body = await res.json().catch(() => ({}));
+        alert(
+          (body.errors && body.errors.map(e => e.message).join(', ')) ||
+          'Произошла ошибка. Попробуйте ещё раз.'
+        );
+        if (submitBtn) {
           submitBtn.disabled = false;
-          submitBtn.textContent = 'Отправить ❤';
+          submitBtn.textContent = 'Отправить ♡';
         }
-      } catch {
-        alert('Ошибка сети. Проверьте подключение.');
-        submitBtn.disabled = false;
-        submitBtn.textContent = 'Отправить ❤';
       }
-    });
-
-    function showResult(isYes) {
-      form.style.display = 'none';
-      const target = isYes ? successEl : declineEl;
-      if (target) {
-        target.style.display = 'block';
-        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } catch {
+      alert('Ошибка сети. Проверьте подключение и попробуйте ещё раз.');
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Отправить ♡';
       }
     }
   }
+
+  function showRSVPResult(isYes) {
+    form.style.display = 'none';
+    if (isYes) {
+      if (successEl) {
+        successEl.classList.add('show');
+        successEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    } else {
+      if (declineEl) {
+        declineEl.classList.add('show');
+        declineEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+  }
+
+  /* ── SMOOTH ANCHOR SCROLL ───────────────────────────────── */
+  function initSmoothScroll() {
+    $$('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        const id = a.getAttribute('href').slice(1);
+        if (!id) return;
+        const target = document.getElementById(id);
+        if (!target) return;
+        e.preventDefault();
+        const offset = nav ? nav.offsetHeight + 12 : 0;
+        const top = target.getBoundingClientRect().top + window.scrollY - offset;
+        window.scrollTo({ top, behavior: 'smooth' });
+      });
+    });
+  }
+
+  /* ── INIT ON DOM READY ──────────────────────────────────── */
+  document.addEventListener('DOMContentLoaded', () => {
+    initRainbowText();
+    drawSnakeTimeline();
+    initRibbonTear();
+    initFadeSections();
+    initNav();
+    initRSVPForm();
+    initSmoothScroll();
+  });
 
 })();
