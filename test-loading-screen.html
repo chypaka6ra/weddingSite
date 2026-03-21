@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loading Screen Test</title>
+    <link href="assets/css/loading-screen.css" rel="stylesheet" type="text/css"/>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+        .content {
+            padding: 40px 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .status {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+            font-family: monospace;
+        }
+        .success {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .info {
+            color: #007bff;
+        }
+        ul {
+            line-height: 1.8;
+        }
+        code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background: #f0f0f0;
+        }
+        .code-block {
+            display: block;
+            padding: 15px;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: monospace;
+            margin: 10px 0;
+        }
+        hr {
+            margin: 40px 0;
+            border: none;
+            border-top: 1px solid #ddd;
+        }
+        .footer {
+            text-align: center;
+            color: #999;
+        }
+    </style>
+</head>
+<body class="t-body">
+    <!-- Loading Screen создается автоматически JavaScript -->
+
+    <!-- Содержимое страницы -->
+    <div class="content">
+        <h1>🎨 Loading Screen (Two-Stage Animation)</h1>
+
+        <div class="status">
+            <p><span class="info">➜ Stage 1: Счетчик (на загрузке) + Stage 2: Исчезание (на скролле)</span></p>
+            <p>Вы должны видеть прямоугольник со счетчиком 0-100%. После этого прокрутите страницу вниз.</p>
+        </div>
+
+        <h2>📋 Как это работает:</h2>
+        <ul>
+            <li><span class="success">✓ STAGE 1 (Page Load):</span> Прямоугольник появляется со счетчиком 0-100%</li>
+            <li><span class="success">✓</span> Скролл <strong>блокирован</strong> во время счетчика</li>
+            <li><span class="success">✓</span> После счетчика → скролл <strong>разблокирован</strong></li>
+            <li><span class="success">✓ STAGE 2 (On Scroll):</span> Используется <code>Intersection Observer</code> для отслеживания</li>
+            <li><span class="success">✓</span> Когда пользователь доскролит до <code>#loading-screen-trigger</code> → запускается исчезание</li>
+            <li><span class="success">✓</span> Прямоугольник скользит вверх и удаляется</li>
+        </ul>
+
+        <h2>✓ Что должно произойти:</h2>
+        <h3>Stage 1: Загрузка (На странице загружается)</h3>
+        <ul>
+            <li><span class="success">✓</span> На экране появляется прямоугольник размером 100% × 100%</li>
+            <li><span class="success">✓</span> Цвет: <code>#FBF7EE</code> (светло-бежевый)</li>
+            <li><span class="success">✓</span> В центре экрана отобразится счетчик: <code>0% → 100%</code></li>
+            <li><span class="success">✓</span> Счетчик анимируется ~2.1 секунды</li>
+            <li><span class="success">✓</span> Счетчик <strong>кликабельный</strong> - открывает ссылку на Telegram</li>
+            <li><span class="success">✓</span> После 100% прямоугольник плавно исчезает (fade out 0.5s)</li>
+            <li><span class="success">✓</span> Скролл БЛОКИРОВАН во время счетчика</li>
+            <li><span class="success">✓</span> После счетчика скролл РАЗБЛОКИРОВАН</li>
+        </ul>
+
+        <h3>Stage 2: Исчезание (При доскролле)</h3>
+        <ul>
+            <li><span class="success">✓</span> Прокрутите страницу вниз</li>
+            <li><span class="success">✓</span> Когда дойдете до элемента-триггера → прямоугольник начнет скользить вверх</li>
+            <li><span class="success">✓</span> Прямоугольник удаляется из DOM</li>
+            <li><span class="success">✓</span> Страница полностью доступна</li>
+        </ul>
+
+        <h2>📊 Таймлайн</h2>
+        <table>
+            <tr>
+                <th>Время (сек)</th>
+                <th>Stage</th>
+                <th>Действие</th>
+            </tr>
+            <tr style="background: #e8f5e9;">
+                <td><code>0.0</code></td>
+                <td>Stage 1</td>
+                <td>Прямоугольник появляется, счетчик 0%</td>
+            </tr>
+            <tr style="background: #e8f5e9;">
+                <td><code>2.1</code></td>
+                <td>Stage 1</td>
+                <td>Счетчик достигает 100% ✓</td>
+            </tr>
+            <tr style="background: #e8f5e9;">
+                <td><code>2.1-2.6</code></td>
+                <td>Stage 1</td>
+                <td>Прямоугольник плавно исчезает (fade out 0.5s)</td>
+            </tr>
+            <tr style="background: #e8f5e9;">
+                <td><code>2.6</code></td>
+                <td>Stage 1</td>
+                <td>Элемент удален из DOM ✓</td>
+            </tr>
+            <tr style="background: #e8f5e9;">
+                <td><code>2.5</code></td>
+                <td>Stage 1</td>
+                <td>Страница становится скролируемой ✓</td>
+            </tr>
+            <tr style="background: #fff9c4;">
+                <td><code>~5-10+</code></td>
+                <td>Ожидание</td>
+                <td>Пользователь прокручивает страницу</td>
+            </tr>
+            <tr style="background: #e3f2fd;">
+                <td><code>На скролле</code></td>
+                <td>Stage 2</td>
+                <td>Триггер обнаружен → исчезание начинается</td>
+            </tr>
+            <tr style="background: #e3f2fd;">
+                <td><code>+0.4s</code></td>
+                <td>Stage 2</td>
+                <td>Прямоугольник скользит вверх (1.7s анимация)</td>
+            </tr>
+            <tr style="background: #e3f2fd;">
+                <td><code>+2.1s</code></td>
+                <td>Stage 2</td>
+                <td>Прямоугольник удаляется из DOM ✓</td>
+            </tr>
+        </table>
+
+        <h2>🔍 Отладка в консоли</h2>
+        <p>Откройте консоль браузера (F12 → Console) и вы увидите логи:</p>
+        <div class="code-block">
+<strong>STAGE 1 (Page Load):</strong><br>
+[Loading Screen] Module loaded<br>
+[Loading Screen] HTML structure created<br>
+[Loading Screen] ✓ Rectangle displayed (width: 100%, height: 100%, color: #FBF7EE)<br>
+[Loading Screen] ✓ Starting counter animation (0% → 100%)<br>
+[Loading Screen] Counter animation started<br>
+[Loading Screen] ✓ Counter reached 100%, starting fade out...<br>
+[Loading Screen] ✓ Preloader removed from DOM after fade out<br>
+[Loading Screen] ✓ Counter complete, page scrolling enabled<br>
+[Loading Screen] ✓ Intersection Observer ready (watching #loading-screen-trigger)<br>
+[Loading Screen] ✓ Module ready (two-stage mode)<br>
+<br>
+<strong>STAGE 2 (On Scroll - когда пользователь доскролит):</strong><br>
+[Loading Screen] ✓ Trigger element detected, starting hide animation...<br>
+[Loading Screen] ✓ Rectangle removed, loading complete
+        </div>
+
+        <h2>🎯 Тестирование</h2>
+        <p><strong>Способ 1: Автоматическое (рекомендуется)</strong></p>
+        <ol>
+            <li>Откройте DevTools (F12) → Console</li>
+            <li>Обновите страницу (Ctrl+R или Cmd+R)</li>
+            <li>Вы должны видеть прямоугольник со счетчиком 0-100%</li>
+            <li>После счетчика скролл разблокируется</li>
+            <li><strong>Прокрутите страницу вниз до элемента "TRIGGER ANIMATION HERE"</strong></li>
+            <li>Прямоугольник скользит вверх и удаляется</li>
+            <li>Наблюдайте логи в консоли</li>
+        </ol>
+
+        <p style="margin-top: 20px;"><strong>Способ 2: Ручной запуск</strong></p>
+        <ol>
+            <li>Откройте DevTools (F12) → Console</li>
+            <li>Запустить только счетчик: <code>window.LoadingScreen.startCounter()</code></li>
+            <li>Или запустить только исчезание: <code>window.LoadingScreen.startHide()</code></li>
+        </ol>
+
+        <h2>💡 Ручное управление (Public API)</h2>
+        <p>В консоли браузера вы можете использовать:</p>
+        <div class="code-block">
+<strong>// Запуск этапов</strong><br>
+window.LoadingScreen.startCounter()      // Запустить счетчик (Stage 1)<br>
+window.LoadingScreen.startHide()         // Запустить исчезание (Stage 2)<br>
+<br>
+<strong>// Проверка статусов</strong><br>
+window.LoadingScreen.isCounterComplete() // true если счетчик завершен<br>
+window.LoadingScreen.isHideStarted()     // true если исчезание началось<br>
+window.LoadingScreen.isComplete()        // true если все завершено
+        </div>
+
+        <hr style="margin-top: 60px; border: 2px solid #007bff;">
+
+        <h2 style="text-align: center; color: #007bff; padding: 40px 0; font-size: 24px;">
+            ⬇️ TRIGGER ANIMATION HERE ⬇️<br>
+            <small style="font-size: 14px; color: #666;">Дойдите до этого места, чтобы запустить анимацию</small>
+        </h2>
+
+        <hr style="margin-bottom: 60px; border: 2px solid #007bff;">
+
+        <!-- ЭТО ЭЛЕМЕНТ-ТРИГГЕР ДЛЯ АНИМАЦИИ -->
+        <div id="loading-screen-trigger" style="display: none;"></div>
+
+        <h2>📱 Особенности</h2>
+        <ul>
+            <li>✓ Полноэкранный прямоугольник блокирует весь контент</li>
+            <li>✓ Счетчик четко видно в центре экрана</li>
+            <li>✓ Счетчик <strong>кликабельный</strong> - открывает ссылку на Telegram</li>
+            <li>✓ Hover эффект на счетчике (увеличение + тень)</li>
+            <li>✓ Плавные анимации без резких скачков</li>
+            <li>✓ Работает на всех современных браузерах</li>
+            <li>✓ Оптимизировано для мобильных устройств</li>
+            <li>✓ Включает резервный таймер на случай сбоев</li>
+        </ul>
+
+        <h2>🔧 Технические детали</h2>
+        <ul>
+            <li><strong>Архитектура:</strong> Two-stage (двухэтапная) анимация</li>
+            <li><strong>Stage 1 Trigger:</strong> DOMContentLoaded (автоматически при загрузке)</li>
+            <li><strong>Stage 2 Trigger:</strong> Intersection Observer (#loading-screen-trigger или ручной вызов)</li>
+            <li><strong>Размер прямоугольника:</strong> 100% ширины × 100% высоты (position: fixed)</li>
+            <li><strong>Цвет:</strong> #FBF7EE (светло-бежевый)</li>
+            <li><strong>Счетчик (Stage 1):</strong> requestAnimationFrame для плавной анимации 0-100%</li>
+            <li><strong>Длительность счетчика:</strong> 2.1 сек</li>
+            <li><strong>Скролл блокируется:</strong> Во время Stage 1 (счетчик)</li>
+            <li><strong>Скролл разблокируется:</strong> После счетчика (~2.5 сек)</li>
+            <li><strong>Исчезание (Stage 2):</strong> CSS transform (translateY -120%) + transition 1.7s</li>
+            <li><strong>Z-index:</strong> 9999 (поверх всех элементов)</li>
+            <li><strong>Intersection Observer threshold:</strong> 0.1 (10% видимости триггера)</li>
+            <li><strong>Счетчик (Интерактивность):</strong> Кликабельный, открывает Telegram ссылку</li>
+            <li><strong>Cursor:</strong> pointer при наведении на счетчик</li>
+            <li><strong>Hover эффект:</strong> scale(1.1) + opacity 0.8 + text-shadow</li>
+        </ul>
+
+        <h2>⚙️ Как интегрировать в проект</h2>
+        <p><strong>Stage 1 (Счетчик)</strong> - запускается АВТОМАТИЧЕСКИ при загрузке</p>
+        <p><strong>Stage 2 (Исчезание)</strong> - запускается при доскролле (или вручную)</p>
+
+        <ol>
+            <li>Подключите скрипт loading-screen.js в конец body:
+                <div class="code-block">&lt;script src="assets/js/loading-screen.js"&gt;&lt;/script&gt;</div>
+            </li>
+            <li>Добавьте CSS:
+                <div class="code-block">&lt;link href="assets/css/loading-screen.css" rel="stylesheet"&gt;</div>
+            </li>
+            <li><strong>Для автоматического Stage 2:</strong> Добавьте триггер-элемент где нужно запустить исчезание:
+                <div class="code-block">&lt;div id="loading-screen-trigger"&gt;&lt;/div&gt;</div>
+            </li>
+            <li>Готово! Счетчик запустится сразу, исчезание - при доскролле</li>
+        </ol>
+
+        <p><strong>Для ручного управления:</strong></p>
+        <div class="code-block">
+// Запустить Stage 1 (если не запустился автоматически)<br>
+window.LoadingScreen.startCounter();<br>
+<br>
+// Запустить Stage 2 (если нет триггер-элемента)<br>
+window.LoadingScreen.startHide();
+        </div>
+
+        <h2>✅ Результаты</h2>
+        <p>Если все работает правильно, вы должны увидеть:</p>
+        <ul>
+            <li>✓ Белый экран с "0%" в начале</li>
+            <li>✓ Плавное изменение значения: 1%, 2%, 3%, ... 99%, 100%</li>
+            <li>✓ Плавное скольжение экрана вверх</li>
+            <li>✓ Полное исчезновение экрана</li>
+            <li>✓ Доступность этой страницы с содержимым</li>
+        </ul>
+
+        <hr>
+        <p class="footer">
+            Loading Screen Test v1.0 | Документация: /LOADING_SCREEN_FIX.md
+        </p>
+    </div>
+
+    <!-- Загрузка скрипта Loading Screen -->
+    <script charset="utf-8" src="assets/js/loading-screen.js"></script>
+
+    <!-- Дополнительный скрипт для логирования -->
+    <script>
+        window.addEventListener('load', function() {
+            console.log('[Test Page] All resources loaded');
+            console.log('[Test Page] LoadingScreen API available:', typeof window.LoadingScreen);
+        });
+    </script>
+</body>
+</html>
