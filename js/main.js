@@ -2,6 +2,41 @@
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+function scrollVerticallyTo(element, center = false) {
+    const bounds = element.getBoundingClientRect();
+    const offset = center ? Math.max(0, (window.innerHeight - bounds.height) / 2) : 0;
+    window.scrollTo({
+        top: window.scrollY + bounds.top - offset,
+        left: 0,
+        behavior: reducedMotion.matches ? 'instant' : 'smooth'
+    });
+}
+
+function setUpBackgroundMusic() {
+    const music = document.getElementById('background-music');
+    const interaction = new AbortController();
+    music.volume = 0.3;
+
+    function stopListening() {
+        interaction.abort();
+    }
+
+    function playMusic() {
+        music.play().catch(() => {});
+    }
+
+    music.addEventListener('playing', stopListening, { once: true });
+    music.addEventListener('error', stopListening, { once: true });
+    for (const event of ['click', 'keydown']) {
+        document.addEventListener(event, playMusic, {
+            capture: true,
+            signal: interaction.signal
+        });
+    }
+
+    playMusic();
+}
+
 function showWelcome() {
     if (reducedMotion.matches || window.location.hash) return;
 
@@ -34,46 +69,278 @@ function showWelcome() {
 }
 
 function setUpDoor() {
-    if (window.location.hash && window.location.hash !== '#doorstep') return;
-
     const door = document.getElementById('door');
     const doorway = document.getElementById('doorway');
     const inside = document.getElementById('inside');
     const help = document.getElementById('door-help');
-    const link = document.getElementById('inside-link');
-    const date = doorway.querySelector('.date-card');
-    const observer = 'IntersectionObserver' in window
-        ? new IntersectionObserver(([entry]) => {
-            if (entry.isIntersecting) openDoor();
-        }, { rootMargin: '0px 0px -28% 0px', threshold: .55 })
-        : null;
+    const invitationTitle = document.getElementById('letter-title');
+    const invitation = inside.querySelector('.letter-room');
 
     door.hidden = false;
     help.hidden = false;
-    link.hidden = true;
-    inside.hidden = true;
-    date.setAttribute('aria-hidden', 'true');
+    const linkedSection = document.getElementById(window.location.hash.slice(1));
+    inside.hidden = !inside.contains(linkedSection);
 
-    function openDoor() {
+    async function openDoor() {
         if (door.getAttribute('aria-expanded') === 'true') return;
-        observer?.disconnect();
         doorway.classList.add('is-open');
         door.setAttribute('aria-expanded', 'true');
-        date.removeAttribute('aria-hidden');
         inside.hidden = false;
-        link.hidden = false;
         help.hidden = true;
 
-        if (document.activeElement === door) link.focus({ preventScroll: true });
+        if (document.activeElement === door) invitationTitle.focus({ preventScroll: true });
         door.tabIndex = -1;
         door.disabled = true;
+
+        const swing = door.getAnimations().find(animation => animation.transitionProperty === 'transform');
+        if (swing) await swing.finished.catch(() => {});
+
+        scrollVerticallyTo(invitation);
     }
 
     door.addEventListener('click', openDoor);
-    observer?.observe(doorway);
+}
+
+function setUpScheduleTrail() {
+    const trail = document.getElementById('schedule-trail');
+    const stepCount = 12;
+    const walkingTime = 5;
+
+    for (let index = 0; index < stepCount; index++) {
+        const progress = index / (stepCount - 1);
+        const phase = progress * Math.PI * 4;
+        const side = index % 2 === 0 ? -1 : 1;
+        const print = document.createElement('span');
+
+        print.className = 'schedule-print';
+        print.style.setProperty('--step-x', `${50 + 27 * Math.sin(phase) + 10 * side}%`);
+        print.style.setProperty('--step-y', `${progress * 100}%`);
+        print.style.setProperty('--step-angle', `${-24 * Math.cos(phase) + 7 * side}deg`);
+        print.style.setProperty('--step-side', side);
+        print.style.setProperty('--step-delay', `${progress * walkingTime}s`);
+        trail.append(print);
+    }
+
+    if (!('IntersectionObserver' in window)) {
+        trail.classList.add('is-walking');
+        return;
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+        trail.classList.toggle('is-walking', entry.isIntersecting);
+    });
+    observer.observe(trail);
+}
+
+function setUpOutfitPreview(deck) {
+    const preview = document.getElementById('outfit-preview');
+    const close = document.getElementById('close-outfit-preview');
+    const image = close.querySelector('img');
+    let activeCard;
+    let restBox;
+    let closing = false;
+
+    function transformFrom(box) {
+        return `translate(${box.left - restBox.left}px, ${box.top - restBox.top}px) scale(${box.width / restBox.width}, ${box.height / restBox.height})`;
+    }
+
+    async function closePreview() {
+        if (closing || !preview.open) return;
+        closing = true;
+        if (!reducedMotion.matches) {
+            const from = getComputedStyle(close).transform;
+            close.getAnimations().forEach(animation => animation.cancel());
+            restBox = close.getBoundingClientRect();
+            const back = close.animate([
+                { transform: from },
+                { transform: transformFrom(activeCard.getBoundingClientRect()) }
+            ], { duration: 300, easing: 'cubic-bezier(.42, 0, .35, 1)', fill: 'forwards' });
+            await back.finished.catch(() => {});
+            back.cancel();
+        }
+        preview.close();
+        activeCard.focus({ preventScroll: true });
+        closing = false;
+    }
+
+    close.addEventListener('click', closePreview);
+    preview.addEventListener('cancel', event => {
+        event.preventDefault();
+        closePreview();
+    });
+
+    for (const photo of deck.querySelectorAll('img')) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'outfit-card-button';
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.setAttribute('aria-label', `Увеличить фото: ${photo.alt}`);
+        photo.before(button);
+        button.append(photo);
+        button.addEventListener('click', () => {
+            if (preview.open || deck.getAttribute('aria-busy') === 'true') return;
+            activeCard = button;
+            const start = button.getBoundingClientRect();
+            image.src = photo.currentSrc || photo.src;
+            image.alt = photo.alt;
+            image.style.objectPosition = getComputedStyle(photo).objectPosition;
+            preview.showModal();
+            restBox = close.getBoundingClientRect();
+            if (!reducedMotion.matches) {
+                close.animate([
+                    { transform: transformFrom(start) },
+                    { transform: 'none' }
+                ], { duration: 360, easing: 'cubic-bezier(.23, .7, .27, 1)' });
+            }
+        });
+    }
+}
+
+function setUpOutfitDeck() {
+    const deck = document.getElementById('outfit-deck');
+    const controls = document.getElementById('outfit-controls');
+    const previous = document.getElementById('previous-outfit');
+    const next = document.getElementById('next-outfit');
+    const shuffle = document.getElementById('shuffle-outfits');
+    const position = document.getElementById('outfit-position');
+    let order = [...deck.children];
+    let current = 0;
+    let shuffling = false;
+
+    setUpOutfitPreview(deck);
+    if (order.length < 3) return;
+    deck.classList.add('is-carousel');
+    controls.hidden = false;
+
+    const wrap = index => (index + order.length) % order.length;
+
+    function showCards() {
+        const visible = new Map([
+            [order[wrap(current - 1)], 'previous'],
+            [order[current], 'current'],
+            [order[wrap(current + 1)], 'next']
+        ]);
+        for (const card of order) {
+            const slot = visible.get(card);
+            card.hidden = !slot;
+            card.dataset.position = slot || '';
+        }
+        position.value = `${current + 1} из ${order.length}`;
+        return [...visible.keys()];
+    }
+
+    function move(step) {
+        if (shuffling) return;
+        const startingTransforms = new Map();
+        for (const card of order) {
+            if (!card.hidden) startingTransforms.set(card, getComputedStyle(card).transform);
+            card.getAnimations().forEach(animation => animation.cancel());
+        }
+        current = wrap(current + step);
+        const visible = showCards();
+        if (reducedMotion.matches) return;
+
+        for (const card of visible) {
+            const to = getComputedStyle(card).transform;
+            const from = startingTransforms.get(card);
+            card.animate([
+                { transform: from || `${to} translateX(${step * 28}%)`, opacity: from ? 1 : 0 },
+                { transform: to, opacity: 1 }
+            ], { duration: 420, easing: 'cubic-bezier(.24, .65, .3, 1)' });
+        }
+    }
+
+    async function animateStack(cards, dealing) {
+        const motion = cards.map((card, index) => {
+            const spread = getComputedStyle(card).transform;
+            const stack = `rotate(${(index - 1) * 6}deg) scale(.9)`;
+            const frames = dealing ? [stack, spread] : [spread, stack];
+            card.getAnimations().forEach(animation => animation.cancel());
+            return card.animate(frames.map(transform => ({ transform })), {
+                duration: dealing ? 420 : 300,
+                delay: index * 38,
+                easing: 'cubic-bezier(.27, .7, .33, 1)',
+                fill: 'both'
+            });
+        });
+        await Promise.allSettled(motion.map(animation => animation.finished));
+        return motion;
+    }
+
+    async function flipCards(cards, faceDown) {
+        const angles = faceDown ? [0, 180] : [180, 0];
+        const flips = cards.map((card, index) => card.querySelector('button').animate(
+            angles.map(angle => ({ transform: `rotateY(${angle}deg)` })),
+            { duration: 310, delay: index * 36, easing: 'ease-in-out', fill: 'both' }
+        ));
+        await Promise.allSettled(flips.map(animation => animation.finished));
+        deck.classList.toggle('is-face-down', faceDown);
+        flips.forEach(animation => animation.cancel());
+    }
+
+    async function shuffleStack(cards) {
+        const shuffles = cards.map((card, index) => {
+            const rest = getComputedStyle(card).transform;
+            const direction = index % 2 === 0 ? 1 : -1;
+            return card.animate([
+                { transform: rest },
+                { transform: `translate(${direction * 26}%, -8%) rotate(${direction * 13}deg) scale(.9)` },
+                { transform: `translate(${direction * -14}%, 7%) rotate(${direction * -8}deg) scale(.9)` },
+                { transform: rest }
+            ], { duration: 390, delay: index * 35, easing: 'ease-in-out', fill: 'both' });
+        });
+        await Promise.allSettled(shuffles.map(animation => animation.finished));
+        shuffles.forEach(animation => animation.cancel());
+    }
+
+    previous.addEventListener('click', () => move(-1));
+    next.addEventListener('click', () => move(1));
+    shuffle.addEventListener('click', async () => {
+        if (shuffling) return;
+
+        const shuffled = [...order];
+        for (let index = shuffled.length - 1; index > 0; index--) {
+            const swap = Math.floor(Math.random() * (index + 1));
+            [shuffled[index], shuffled[swap]] = [shuffled[swap], shuffled[index]];
+        }
+        if (shuffled[0] === order[current]) shuffled.push(shuffled.shift());
+
+        shuffling = true;
+        deck.setAttribute('aria-busy', 'true');
+        const buttons = [previous, next, shuffle];
+        buttons.forEach(button => button.setAttribute('aria-disabled', 'true'));
+        const animate = !reducedMotion.matches;
+        if (animate) {
+            const shown = [order[wrap(current - 1)], order[current], order[wrap(current + 1)]];
+            await flipCards(shown, true);
+            const gathered = await animateStack(shown, false);
+            await shuffleStack(shown);
+            gathered.forEach(animation => animation.cancel());
+        }
+
+        order = shuffled;
+        current = 0;
+        deck.append(...order);
+        const visible = showCards();
+        if (animate) {
+            const dealt = await animateStack(visible, true);
+            dealt.forEach(animation => animation.cancel());
+            await flipCards(visible, false);
+        }
+
+        buttons.forEach(button => button.removeAttribute('aria-disabled'));
+        deck.removeAttribute('aria-busy');
+        shuffling = false;
+    });
+
+    showCards();
 }
 
 function setUpGuestForm() {
+    const binding = document.getElementById('guest-book-binding');
+    const cover = document.getElementById('guest-book-cover');
+    const pages = document.getElementById('guest-book-pages');
+    const title = document.getElementById('rsvp-title');
     const form = document.getElementById('guest-form');
     const reply = document.getElementById('reply');
     const output = document.getElementById('reply-text');
@@ -81,6 +348,30 @@ function setUpGuestForm() {
     const name = document.getElementById('guest-name');
 
     form.hidden = false;
+    pages.inert = true;
+    pages.classList.add('is-covered');
+    binding.hidden = false;
+
+    cover.addEventListener('click', async () => {
+        cover.setAttribute('aria-expanded', 'true');
+        binding.classList.add('is-opening');
+        const opening = binding.getAnimations({ subtree: true });
+        await Promise.allSettled(opening.map(animation => animation.finished));
+
+        const restoreFocus = document.activeElement === cover;
+        pages.classList.replace('is-covered', 'is-revealed');
+        binding.classList.add('is-finishing');
+        const reveal = [...pages.getAnimations({ subtree: true }), ...binding.getAnimations()];
+        scrollVerticallyTo(pages, true);
+        await Promise.allSettled(reveal.map(animation => animation.finished));
+
+        binding.hidden = true;
+        pages.inert = false;
+        if (restoreFocus && document.activeElement === document.body) {
+            title.focus({ preventScroll: true });
+        }
+    }, { once: true });
+
     form.addEventListener('input', () => {
         name.setCustomValidity('');
         reply.hidden = true;
@@ -116,6 +407,9 @@ function setUpGuestForm() {
     });
 }
 
+setUpBackgroundMusic();
 showWelcome();
 setUpDoor();
+setUpScheduleTrail();
+setUpOutfitDeck();
 setUpGuestForm();

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#17271d">
-  <meta name="description" content="Приглашение на свадьбу Марии и Василия, 10 июня 2026 года.">
+  <meta name="description" content="Приглашение на свадьбу Марии и Василия, 14 августа 2027 года.">
   <title>Мария и Василий · Свадьба в духе Шира</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
@@ -12,13 +12,35 @@
 </head>
 <body>
   <div class="welcome" id="welcome" hidden aria-hidden="true">
-    <span class="welcome-seal">М &amp; В</span>
+    <span class="welcome-seal"><span>М</span> <span class="welcome-seal-amp">&amp;</span> <span>В</span></span>
     <div class="welcome-meter"><span></span></div>
     <span id="welcome-count">0%</span>
   </div>
   <main>
     <header class="hero">
-      <img class="hero-scene" src="assets/shire-at-dusk.jpg" alt="" width="1536" height="1024" fetchpriority="high">
+      <img class="hero-scene" src="assets/shire-at-dusk-clear-sky.jpg" alt="" width="1536" height="1024" fetchpriority="high">
+      <div class="hero-effects" aria-hidden="true">
+        <div class="hero-effects-scene">
+          <div class="hero-chimney-smoke">
+            <span style="--delay: 0s"></span>
+            <span style="--delay: -2.5s"></span>
+            <span style="--delay: -5s"></span>
+            <span style="--delay: -7.5s"></span>
+          </div>
+          <span class="hero-firework" style="--x: 25.7%; --y: 9.3%; --size: 13%; --delay: 0s; --spark: #ff414c"></span>
+          <span class="hero-firework" style="--x: 19.8%; --y: 14.8%; --size: 10%; --delay: 1.2s; --spark: #6aff69"></span>
+          <span class="hero-firework" style="--x: 12.5%; --y: 19%; --size: 11%; --delay: 2.4s; --spark: #ffdc39"></span>
+          <span class="hero-firework" style="--x: 31%; --y: 16%; --size: 12%; --delay: 3.6s; --spark: #cf69ff"></span>
+          <span class="hero-lantern" style="--x: 73.7%; --y: 18.5%; --size: 4.7%; --delay: -.7s"></span>
+          <span class="hero-lantern" style="--x: 83.3%; --y: 27.1%; --size: 3.6%; --delay: -2.2s"></span>
+          <span class="hero-lantern" style="--x: 92.5%; --y: 34.2%; --size: 3%; --delay: -1.4s"></span>
+          <span class="hero-lantern" style="--x: 89.7%; --y: 42.2%; --size: 2%; --delay: -3.1s"></span>
+          <span class="hero-lantern" style="--x: 9%; --y: 77.6%; --size: 3%; --delay: -2.6s"></span>
+          <span class="hero-lantern" style="--x: 22%; --y: 66.3%; --size: 1.8%; --delay: -.3s"></span>
+          <span class="hero-lantern" style="--x: 82.7%; --y: 66%; --size: 2.5%; --delay: -1.8s"></span>
+          <span class="hero-lantern" style="--x: 91.5%; --y: 68.5%; --size: 3%; --delay: -3.4s"></span>
+        </div>
+      </div>
       <div class="hero-content">
         <p class="eyebrow">Свадебное приглашение</p>
         <h1>Мария <span>и</span> Василий</h1>
@@ -26,6 +48,7 @@
         <a class="button button-gold" href="#doorstep">Подойти к двери</a>
       </div>
     </header>
+    <audio id="background-music" src="assets/the-shire.mp3" autoplay loop></audio>
 
     <section class="doorstep" id="doorstep" aria-labelledby="doorstep-title">
       <div class="doorstep-copy">
@@ -34,127 +57,255 @@
         <p>Заходите. За круглой дверью вас ждёт приглашение на наш самый важный праздник.</p>
       </div>
       <div class="doorway" id="doorway">
-        <div class="date-card">
-          <p>Наш свадебный день</p>
-          <img src="assets/static/wedding_date_heart/Group_49.svg" alt="" width="238" height="45">
-          <time datetime="2026-06-10">10 июня 2026</time>
+        <img class="doorway-facade" src="assets/shire-cottage-entrance.jpg" alt="" width="1536" height="1024" decoding="async">
+        <div class="doorway-opening">
+          <button class="door" id="door" type="button" aria-label="Открыть круглую дверь" aria-controls="inside" aria-expanded="false" hidden>
+            <span class="door-nails" aria-hidden="true">
+              <span style="--x: 22%; --y: 30%"></span>
+              <span style="--x: 36%; --y: 23%"></span>
+              <span style="--x: 49%; --y: 21%"></span>
+              <span style="--x: 64%; --y: 23%"></span>
+              <span style="--x: 78%; --y: 29%"></span>
+              <span style="--x: 23%; --y: 70%"></span>
+              <span style="--x: 35%; --y: 76%"></span>
+              <span style="--x: 50%; --y: 78%"></span>
+              <span style="--x: 63%; --y: 75%"></span>
+              <span style="--x: 79%; --y: 69%"></span>
+            </span>
+            <span class="door-hinge" aria-hidden="true"></span>
+            <span class="door-hinge door-hinge-lower" aria-hidden="true"></span>
+            <span class="door-knob" aria-hidden="true"></span>
+          </button>
         </div>
-        <button class="door" id="door" type="button" aria-label="Открыть круглую дверь" aria-controls="inside" aria-expanded="false" hidden>
-          <span class="door-rim"></span>
-          <span class="door-hinge"></span>
-          <span class="door-hinge"></span>
-          <span class="door-knob"></span>
-        </button>
       </div>
-      <p class="door-help" id="door-help" hidden>Нажмите на дверь или прокрутите страницу</p>
-      <a class="button button-gold inside-link" id="inside-link" href="#inside">Войти в дом</a>
+      <p class="door-help" id="door-help" hidden>Нажмите на зелёную дверь</p>
     </section>
 
     <div class="inside" id="inside">
-      <section class="letter wrap" aria-labelledby="letter-title">
-        <div class="portraits">
-          <figure><img src="assets/static/bride_photo/849a0ed1-1d75-48da-b.png" alt="Детский портрет Марии" loading="lazy" decoding="async"><figcaption>Мария</figcaption></figure>
-          <figure><img src="assets/static/groom_photo/bb638f66-4806-4b5b-8.png" alt="Детский портрет Василия" loading="lazy" decoding="async"><figcaption>Василий</figcaption></figure>
-        </div>
-        <div>
-          <h2 id="letter-title">Мы женимся!</h2>
-          <p>Приглашаем вас разделить с нами этот день. Соберёмся за одним столом, поднимем бокалы и проведём вечер в кругу самых близких.</p>
-          <a class="button" href="#rsvp">Ответить на приглашение</a>
+      <section class="letter-room" aria-labelledby="letter-title">
+        <div class="letter">
+          <div class="fireplace-effects" aria-hidden="true">
+            <span class="flame" style="--x: 24%; --size: 19%; --height: 47%; --sway: -16deg; --period: 1.15s; --delay: -0.64s"></span>
+            <span class="flame" style="--x: 36%; --size: 24%; --height: 69%; --sway: 13deg; --period: 1.46s; --delay: -0.9s"></span>
+            <span class="flame" style="--x: 51%; --size: 23%; --height: 86%; --sway: -12deg; --period: 1.67s; --delay: -0.33s"></span>
+            <span class="flame" style="--x: 66%; --size: 18%; --height: 61%; --sway: 17deg; --period: 1.29s; --delay: -0.78s"></span>
+            <span class="flame" style="--x: 77%; --size: 13%; --height: 38%; --sway: -10deg; --period: 0.93s; --delay: -0.2s"></span>
+            <span class="ember" style="--x: 29%; --drift: -1.6cqw; --period: 2.7s; --delay: -2.1s"></span>
+            <span class="ember" style="--x: 39%; --drift: 1.3cqw; --period: 3.9s; --delay: -0.6s"></span>
+            <span class="ember" style="--x: 46%; --drift: -0.8cqw; --period: 3.1s; --delay: -1.7s"></span>
+            <span class="ember" style="--x: 53%; --drift: 2cqw; --period: 4.2s; --delay: -2.4s"></span>
+            <span class="ember" style="--x: 57%; --drift: -0.5cqw; --period: 3.5s; --delay: -1.1s"></span>
+            <span class="ember" style="--x: 64%; --drift: -1.8cqw; --period: 3.7s; --delay: -3.2s"></span>
+            <span class="ember" style="--x: 72%; --drift: 1.1cqw; --period: 2.9s; --delay: -0.4s"></span>
+          </div>
+          <div class="portraits">
+            <figure><div class="portrait-art portrait-art--maria"><img src="assets/maria-oil-portrait.png" alt="Детский портрет Марии" loading="lazy" decoding="async"></div><figcaption>Мария</figcaption></figure>
+            <figure><div class="portrait-art portrait-art--vasily"><img src="assets/vasily-oil-portrait.png" alt="Детский портрет Василия" loading="lazy" decoding="async"></div><figcaption>Василий</figcaption></figure>
+          </div>
+          <div class="letter-copy">
+            <h2 id="letter-title" tabindex="-1">Мы женимся!</h2>
+            <p>Приглашаем вас разделить с нами этот день. Соберёмся за одним столом, поднимем бокалы и проведём вечер в кругу самых близких.</p>
+            <div class="date-card">
+              <p>Наш свадебный день</p>
+              <img src="assets/static/wedding_date_heart/Group_49.svg" alt="" width="238" height="45">
+              <time datetime="2027-08-14">14.08.2027</time>
+            </div>
+            <a class="button" href="#rsvp">Ответить на приглашение</a>
+          </div>
         </div>
       </section>
 
-      <section class="section wrap" aria-labelledby="route-title">
+      <section class="route-section" aria-labelledby="route-title">
         <h2 id="route-title">Как добраться</h2>
-        <div class="cards">
-          <article class="card">
-            <p class="eyebrow">Церемония</p>
-            <h3>Усадьба Зубовых</h3>
-            <p>ул. Солженицына, 9, стр. 1</p>
-            <a class="button" href="https://yandex.ru/maps/-/CPeaVD0K" target="_blank" rel="noopener">Открыть карту</a>
-          </article>
-          <article class="card">
-            <p class="eyebrow">Банкет</p>
-            <h3>Арт-кафе «Рукав»</h3>
-            <a class="button" href="https://yandex.ru/maps/-/CPREn8Z6" target="_blank" rel="noopener">Открыть карту</a>
-          </article>
-        </div>
+        <figure class="route-table">
+          <div class="route-desk">
+            <img class="route-desk-scene" src="assets/bilbo-route-desk.jpg" alt="Старинная карта на письменном столе Бильбо" width="1536" height="1024" loading="lazy" decoding="async">
+            <a class="route-destination" href="https://yandex.com/maps/org/dachnyye_istorii/27784625478/" target="_blank" rel="noopener" aria-label="Дачные истории на Яндекс Картах, откроется в новой вкладке">
+              <span class="route-destination-name">Дачные истории</span>
+              <span class="route-pin" aria-hidden="true"></span>
+            </a>
+          </div>
+          <figcaption>Весь праздник пройдёт в «Дачных историях», рядом с деревней Соколово-Хомьяново.</figcaption>
+        </figure>
       </section>
 
       <section class="section wrap" aria-labelledby="schedule-title">
         <h2 id="schedule-title">Программа вечера</h2>
-        <ol class="schedule">
-          <li><time datetime="17:00">17:00</time><span>Сбор гостей</span></li>
-          <li><time datetime="17:30">17:30</time><span>Торжественная церемония</span></li>
-          <li><time datetime="18:30">18:30</time><span>Начало банкета</span></li>
-          <li><time datetime="23:50">23:50</time><span>Окончание вечера</span></li>
-        </ol>
+        <div class="schedule-route">
+          <div class="schedule-trail" id="schedule-trail" aria-hidden="true"></div>
+          <ol class="schedule">
+            <li><time datetime="15:00">15:00</time><span>Сбор гостей</span></li>
+            <li><time datetime="16:00">16:00</time><span>Торжественная церемония</span></li>
+            <li><time datetime="17:00">17:00</time><span>Начало банкета</span></li>
+            <li><time datetime="23:50">23:50</time><span>Окончание вечера</span></li>
+          </ol>
+        </div>
       </section>
 
-      <section class="section wrap" aria-labelledby="details-title">
-        <h2 id="details-title">Детали праздника</h2>
-        <div class="cards">
-          <article class="card">
-            <h3>Дресс-код</h3>
+      <section class="wardrobe" aria-labelledby="details-title">
+        <div class="wardrobe-content wrap">
+          <h2 id="details-title">Детали праздника</h2>
+          <div class="dress-code">
+            <h3>Карточки для вдохновения</h3>
             <p>Будем рады нарядам в палитре торжества.</p>
-            <ul class="swatches" aria-label="Палитра торжества">
-              <li style="--swatch:#B67E99" aria-label="Пыльная роза"></li>
-              <li style="--swatch:#7375A8" aria-label="Сиреневый"></li>
-              <li style="--swatch:#4C665B" aria-label="Тёмно-зелёный"></li>
-              <li style="--swatch:#AEC8DF" aria-label="Светло-голубой"></li>
-              <li style="--swatch:#5D75A1" aria-label="Приглушённый синий"></li>
-              <li style="--swatch:#779887" aria-label="Шалфейный"></li>
-              <li style="--swatch:#868883" aria-label="Серый"></li>
-              <li style="--swatch:#62504E" aria-label="Коричневый"></li>
-              <li style="--swatch:#751724" aria-label="Бордовый"></li>
-              <li style="--swatch:#F4E2C5" aria-label="Кремовый"></li>
+            <ul class="outfit-deck" id="outfit-deck" aria-label="Примеры нарядов">
+              <li><img src="photos/dress-code/references/outfit-01.jpg" alt="Охристый жилет поверх светлой рубахи" loading="lazy" decoding="async"></li>
+              <li><img src="photos/dress-code/references/outfit-02.jpg" alt="Красный корсаж и длинная тёмная юбка, вид спереди и сзади" loading="lazy" decoding="async"></li>
+              <li><img src="photos/dress-code/references/outfit-03.jpg" alt="Бордовый корсаж, светлая блуза и фартук поверх юбки" loading="lazy" decoding="async"></li>
+              <li><img src="photos/dress-code/references/outfit-04.jpg" alt="Узорчатый рыжевато-золотой жилет со светлой рубахой" loading="lazy" decoding="async"></li>
+              <li><img src="photos/dress-code/references/outfit-05.jpg" alt="Тёмно-коричневый жилет поверх свободной светлой рубахи" loading="lazy" decoding="async"></li>
+              <li><img src="photos/dress-code/references/outfit-06.jpg" alt="Зелёный корсаж на шнуровке и узорчатая юбка" loading="lazy" decoding="async"></li>
+              <li><img src="photos/dress-code/references/outfit-07.jpg" alt="Синий корсаж со светло-сиреневыми рукавами" loading="lazy" decoding="async"></li>
+              <li><img src="photos/dress-code/references/outfit-08.jpg" alt="Светлая рубаха с закатанными рукавами и полосатый жилет" loading="lazy" decoding="async"></li>
+              <li><img src="photos/dress-code/references/outfit-09.jpg" alt="Два дорожных наряда с тёмными плащами и жилетами" loading="lazy" decoding="async"></li>
+              <li class="outfit-group"><img src="photos/dress-code/references/outfit-10.jpg" alt="Группа в пастельных юбках, блузах и корсажах на лесной поляне" loading="lazy" decoding="async"></li>
+              <li><img src="photos/dress-code/references/outfit-11.jpg" alt="Три мужских образа с жилетами охристого, коричневого и кремового оттенков" loading="lazy" decoding="async"></li>
+              <li><img src="photos/dress-code/references/outfit-12.jpg" alt="Два женских образа с зелёными юбками и корсажами" loading="lazy" decoding="async"></li>
+              <li><img src="photos/dress-code/references/outfit-13.jpg" alt="Оливковый жилет со светлой рубахой" loading="lazy" decoding="async"></li>
+              <li><img src="photos/dress-code/references/outfit-14.jpg" alt="Серые рубахи и тёмные бриджи" loading="lazy" decoding="async"></li>
+              <li><img src="photos/dress-code/references/outfit-15.jpg" alt="Жёлтый жилет, кремовая рубаха и коричневые бриджи" loading="lazy" decoding="async"></li>
+              <li><img src="photos/dress-code/references/outfit-16.jpg" alt="Бордовый жилет, рубаха и укороченные тёмные штаны" loading="lazy" decoding="async"></li>
             </ul>
+            <dialog class="outfit-preview" id="outfit-preview" aria-label="Фото наряда">
+              <button type="button" class="outfit-card-button" id="close-outfit-preview" aria-label="Закрыть фото">
+                <img alt="">
+              </button>
+            </dialog>
+            <div class="outfit-controls" id="outfit-controls" hidden>
+              <button type="button" class="button button-gold" id="previous-outfit" aria-controls="outfit-deck">Назад</button>
+              <output id="outfit-position" aria-live="polite"></output>
+              <button type="button" class="button button-gold" id="next-outfit" aria-controls="outfit-deck">Дальше</button>
+              <button type="button" class="button button-gold" id="shuffle-outfits" aria-controls="outfit-deck">Перемешать колоду</button>
+            </div>
+            <div class="hobbit-wardrobe">
+              <h3>Что носят хоббиты</h3>
+              <div class="hobbit-wardrobe-columns">
+                <article>
+                  <h4>Мужской гардероб</h4>
+                  <ul>
+                    <li>Бриджи до колена и светлая рубаха с закатанными рукавами.</li>
+                    <li>Нарядный жилет с латунными пуговицами или шерстяной пиджак.</li>
+                  </ul>
+                </article>
+                <article>
+                  <h4>Женский гардероб</h4>
+                  <ul>
+                    <li>Длинные юбки и свободные платья в самых разнообразных оттенках.</li>
+                    <li>Блузы свободного кроя с широкими рукавами, корсажи на шнуровке, фартуки и шали, корсеты и жилеты.</li>
+                  </ul>
+                </article>
+              </div>
+              <p><strong>Ткани и детали:</strong> Лён, хлопок, шерсть и бархат. Образ дополнят подтяжки или шейный платок.</p>
+            </div>
             <p>Пожалуйста, избегайте чёрного и ярких, насыщенных цветов.</p>
-          </article>
-          <article class="card">
-            <h3>Подарки</h3>
-            <p>Ваше присутствие и улыбки уже подарок. Сразу после свадьбы мы уедем в Петербург, поэтому вместо букета будем рады цветочному сертификату.</p>
-          </article>
+          </div>
         </div>
       </section>
 
-      <section class="section wrap" id="rsvp" aria-labelledby="rsvp-title">
-        <div class="rsvp-card card">
-          <h2 id="rsvp-title">Анкета гостя</h2>
-          <p>Сообщите, сможете ли вы быть с нами. После заполнения выберите чат с Марией или Василием в Telegram и отправьте ответ.</p>
-          <form id="guest-form" hidden>
-            <label for="guest-name">Имя и фамилия</label>
-            <input id="guest-name" name="name" autocomplete="name" required maxlength="120">
-            <fieldset>
-              <legend>Сможете прийти?</legend>
-              <label><input type="radio" name="visit" value="Смогу прийти" required> Смогу прийти</label>
-              <label><input type="radio" name="visit" value="Не смогу прийти"> Не смогу прийти</label>
-              <label><input type="radio" name="visit" value="Сообщу позже"> Сообщу позже</label>
-            </fieldset>
-            <label for="allergy">Аллергии или ограничения по питанию</label>
-            <input id="allergy" name="allergy" maxlength="400">
-            <fieldset>
-              <legend>Предпочтения по напиткам</legend>
-              <label><input type="checkbox" name="drink" value="Шампанское"> Шампанское</label>
-              <label><input type="checkbox" name="drink" value="Красное вино"> Красное вино</label>
-              <label><input type="checkbox" name="drink" value="Белое вино"> Белое вино</label>
-              <label><input type="checkbox" name="drink" value="Коньяк"> Коньяк</label>
-              <label><input type="checkbox" name="drink" value="Безалкогольные напитки"> Безалкогольные напитки</label>
-            </fieldset>
-            <fieldset>
-              <legend>Предпочтения по горячему</legend>
-              <label><input type="checkbox" name="hotDish" value="Птица (утка)"> Птица (утка)</label>
-              <label><input type="checkbox" name="hotDish" value="Рыба"> Рыба</label>
-              <label><input type="checkbox" name="hotDish" value="Мясо"> Мясо</label>
-            </fieldset>
-            <button class="button" type="submit">Подготовить ответ</button>
-            <div class="reply" id="reply" hidden>
-              <label for="reply-text">Готовый ответ</label>
-              <textarea id="reply-text" rows="6" readonly></textarea>
-              <a class="button" id="telegram-link" target="_blank" rel="noopener">Открыть Telegram</a>
+      <section class="rsvp" id="rsvp" aria-label="Анкета гостя">
+        <div class="guest-book">
+          <div class="guest-book-binding" id="guest-book-binding" hidden>
+            <div class="guest-book-underleaf guest-book-print" aria-hidden="true">
+              <strong>Гостевая книга</strong>
+              <p>Пусть этот день начнётся с дороги, по которой приятно идти. По пути можно вспомнить, как мы впервые встретились, как короткий разговор превратился в долгую дружбу и сколько замечательных людей оказалось рядом. Скоро мы соберёмся вместе, и знакомые голоса снова наполнят дом.</p>
+              <p>У порога мы оставим все дела, за столом найдём место для каждого, а за окнами будет теплеть августовский вечер. Как хорошо, что можно разделить его с теми, кто умеет смеяться от души, рассказывать истории и слушать их до конца.</p>
+              <p>Перелистните страницу. Здесь мы оставили место для вашего ответа и будем очень рады его получить.</p>
             </div>
-          </form>
-          <noscript><p>Чтобы ответить, напишите Марии или Василию в Telegram.</p></noscript>
+            <button type="button" class="guest-book-cover" id="guest-book-cover" aria-controls="guest-book-pages" aria-expanded="false">
+              <span>
+                <strong>Анкета гостя</strong>
+                <span>Открыть книгу</span>
+              </span>
+            </button>
+            <div class="guest-book-leaf" style="--leaf-delay: .77s" aria-hidden="true">
+              <div class="guest-book-print">
+                <strong>На пороге Шира</strong>
+                <p>В августе вечера ещё тёплые, и после ужина ещё можно выйти на крыльцо и увидеть, как в саду меркнут солнечные пятна. В этот вечер мы хотим оставить дверь открытой для друзей, зажечь лампы у окна и поставить на стол всё, чем хочется поделиться.</p>
+                <p>Мы долго представляли себе нашу свадьбу. Во всех версиях звучал смех, кто-то рассказывал историю чуть громче остальных, а рядом сидели самые близкие люди. Именно это нам и хочется запомнить, когда мы, много лет спустя, снова откроем эту книгу.</p>
+                <p>Пусть она напоминает нам о вечере, который мы провели вместе, и о людях, благодаря которым он стал таким тёплым.</p>
+              </div>
+              <div class="guest-book-print">
+                <strong>Мария и Василий</strong>
+                <p>Есть разговоры, после которых дорога домой кажется короче. Есть встречи, о которых вспоминаешь посреди самого обыкновенного дня и невольно улыбаешься. Из таких встреч и разговоров постепенно складывалась наша история.</p>
+                <p>Многие из вас были рядом в разные её годы. С кем-то мы помним долгие прогулки и разговоры до ночи, с кем-то — неожиданные поездки, трудные переезды и самые весёлые праздники. Нам хочется собрать все эти разные воспоминания за одним столом.</p>
+                <p>Поэтому в августовский день мы будем ждать вас в гости. Приходите с историями, с хорошим настроением и с готовностью провести вечер вместе. А обо всём остальном мы постараемся позаботиться сами.</p>
+              </div>
+            </div>
+            <div class="guest-book-leaf" style="--leaf-delay: 1.11s" aria-hidden="true">
+              <div class="guest-book-print">
+                <strong>Приглашение на свадьбу</strong>
+                <p>Четырнадцатого августа мы скажем друг другу важные слова и хотим, чтобы вы были рядом. Пусть в этом дне останется время и для торжественной минуты, и для обычных разговоров, которые так редко удаётся продолжить без спешки.</p>
+                <p>На столе найдётся место для тостов, шуток и воспоминаний. Если захочется рассказать историю, будем рады её услышать. Если захочется просто посмотреть вокруг и посидеть рядом, этого будет вполне достаточно: нам дорога сама возможность собраться.</p>
+                <p>Здесь собраны все детали, которые помогут вам подготовиться к празднику. Дальше мы попросим немного рассказать о ваших планах, чтобы к приезду гостей всё было готово и каждому было удобно.</p>
+              </div>
+              <div class="guest-book-print">
+                <strong>За одним столом</strong>
+                <p>Мы любим те вечера, когда никто не смотрит на часы. На стол приносят ещё одну тарелку, разговор расходится в разные стороны, а потом все вдруг замолкают, чтобы послушать историю, которую кто-то давно собирался рассказать.</p>
+                <p>Таким мы и представляем наш праздник. В начале вечера поднимем бокалы, а дальше пусть каждый найдёт своё место: рядом с теми, кого давно не видел, или с теми, с кем только познакомился. Будет время для музыки, фотографий и неспешных разговоров.</p>
+                <p>Если у вас есть пожелания к ужину, напишите о них на следующих страницах. Мы хотим, чтобы за нашим столом всем было спокойно, вкусно и по-домашнему.</p>
+              </div>
+            </div>
+            <div class="guest-book-leaf" style="--leaf-delay: 1.45s" aria-hidden="true">
+              <div class="guest-book-print">
+                <strong>Дорогие гости</strong>
+                <p>В старых книгах самые важные строки порой написаны на полях. Там отмечают день встречи, имя человека или короткое обещание вернуться. Нам захотелось собрать ваши ответы здесь, на страницах одной книги, чтобы подготовиться к встрече и ничего не забыть.</p>
+                <p>Расскажите, получится ли у вас приехать. Если уверенности пока нет, можно сообщить об этом сейчас и уточнить планы позже. Укажите, что вам хотелось бы попробовать за ужином, и напишите об ограничениях, которые нам стоит учесть.</p>
+                <p>Когда всё будет заполнено, книга поможет собрать ответы в одно сообщение. Его можно будет отправить нам в Telegram. Мы прочитаем ваше письмо и будем ждать встречи.</p>
+              </div>
+              <div class="guest-book-print">
+                <strong>Перед встречей</strong>
+                <p>В преддверии праздника легко думать о списках, вещах и последних приготовлениях. Но больше всего мы ждём того момента, когда за дверью послышатся знакомые шаги, а за столом начнут звучать знакомые голоса.</p>
+                <p>На память об этом вечере у нас останутся фотографии, а в голове найдётся место для мелочей: кто сидел рядом, о чём говорили в саду и над какой шуткой смеялись дольше всего. Такие детали редко удаётся запланировать, и именно их хочется сохранить.</p>
+                <p>А теперь оставим место для вашего ответа. Заполните анкету на следующем развороте. Спасибо, что прочитали эти страницы и что готовитесь разделить этот день с нами.</p>
+              </div>
+            </div>
+          </div>
+          <div class="guest-book-pages" id="guest-book-pages">
+            <form id="guest-form" hidden>
+              <div class="guest-book-page">
+                <h2 id="rsvp-title" tabindex="-1">Анкета гостя</h2>
+                <p>Сообщите, сможете ли вы быть с нами. После заполнения выберите чат с Марией или Василием в Telegram и отправьте ответ.</p>
+                <label for="guest-name">Имя и фамилия</label>
+                <input id="guest-name" name="name" autocomplete="name" required maxlength="120">
+                <fieldset>
+                  <legend>Сможете прийти?</legend>
+                  <label><input type="radio" name="visit" value="Смогу прийти" required> Смогу прийти</label>
+                  <label><input type="radio" name="visit" value="Не смогу прийти"> Не смогу прийти</label>
+                  <label><input type="radio" name="visit" value="Сообщу позже"> Сообщу позже</label>
+                </fieldset>
+                <label for="allergy">Аллергии или ограничения по питанию</label>
+                <input id="allergy" name="allergy" maxlength="400">
+              </div>
+              <div class="guest-book-page">
+                <fieldset>
+                  <legend>Предпочтения по напиткам</legend>
+                  <label><input type="checkbox" name="drink" value="Шампанское"> Шампанское</label>
+                  <label><input type="checkbox" name="drink" value="Красное вино"> Красное вино</label>
+                  <label><input type="checkbox" name="drink" value="Белое вино"> Белое вино</label>
+                  <label><input type="checkbox" name="drink" value="Коньяк"> Коньяк</label>
+                  <label><input type="checkbox" name="drink" value="Безалкогольные напитки"> Безалкогольные напитки</label>
+                </fieldset>
+                <fieldset>
+                  <legend>Предпочтения по горячему</legend>
+                  <label><input type="checkbox" name="hotDish" value="Птица (утка)"> Птица (утка)</label>
+                  <label><input type="checkbox" name="hotDish" value="Рыба"> Рыба</label>
+                  <label><input type="checkbox" name="hotDish" value="Мясо"> Мясо</label>
+                </fieldset>
+                <button class="button" type="submit">Подготовить ответ</button>
+                <div class="reply" id="reply" hidden>
+                  <label for="reply-text">Готовый ответ</label>
+                  <textarea id="reply-text" rows="6" readonly></textarea>
+                  <a class="button" id="telegram-link" target="_blank" rel="noopener">Открыть Telegram</a>
+                </div>
+              </div>
+            </form>
+            <noscript><p>Чтобы ответить, напишите Марии или Василию в Telegram.</p></noscript>
+          </div>
         </div>
+      </section>
+      <section class="section wrap gifts" aria-labelledby="gifts-title">
+        <h2 id="gifts-title">Подарки</h2>
+        <p>Ваше присутствие и улыбки уже подарок. Сразу после свадьбы мы уедем в Петербург, поэтому вместо букета будем рады цветочному сертификату.</p>
       </section>
       <footer class="footer"><p>С любовью,<br><span>Мария и Василий</span></p></footer>
     </div>
