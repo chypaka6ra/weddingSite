@@ -169,7 +169,6 @@ function scrollVerticallyTo(element, center = false) {
 
 function setUpScreenScrolling() {
     const screens = [...document.querySelectorAll('main > header, main > section, .inside > section, .inside > footer')];
-    let lockedUntil = 0;
     let activeScreen;
 
     const hashObserver = new IntersectionObserver((entries) => {
@@ -182,42 +181,53 @@ function setUpScreenScrolling() {
     }, { threshold: [0.35, 0.6, 0.85] });
 
     screens.forEach(screen => hashObserver.observe(screen));
+}
 
-    window.addEventListener('wheel', (event) => {
-        if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
-        if (event.target.closest('dialog, textarea, select')) return;
-        if (performance.now() < lockedUntil) {
-            event.preventDefault();
-            return;
+function setUpAssetPreloading() {
+    const screens = document.querySelectorAll('main > header, main > section, .inside > section, .inside > footer');
+    const assets = [];
+    const seen = new Set();
+    const add = source => {
+        if (!source || source.startsWith('data:') || source.startsWith('blob:')) return;
+        const url = new URL(source, document.baseURI).href;
+        if (seen.has(url)) return;
+        seen.add(url);
+        assets.push(url);
+    };
+    const addBackground = background => {
+        for (const match of background.matchAll(/url\(["']?(.*?)["']?\)/g)) add(match[1]);
+    };
+
+    add('assets/fonts/aniron/anirm___.ttf');
+    add('assets/fonts/aniron/anirb___.ttf');
+    for (const screen of screens) {
+        const elements = [screen, ...screen.querySelectorAll('*')];
+        for (const element of elements) {
+            if (element instanceof HTMLImageElement) add(element.currentSrc || element.src);
+            else if (element.tagName === 'AUDIO' || element.tagName === 'VIDEO') {
+                add(element.currentSrc || element.src || element.getAttribute('src'));
+            } else if (element.tagName === 'SOURCE') {
+                add(element.src || element.getAttribute('src'));
+            }
+            if (!element.classList.length && !element.hasAttribute('style')) continue;
+            addBackground(getComputedStyle(element).backgroundImage);
         }
-
-        const viewport = document.documentElement.clientHeight;
-        const visible = screens.filter(screen => screen.getClientRects().length);
-        const index = visible.findIndex(screen => {
-            const { top, bottom } = screen.getBoundingClientRect();
-            return top <= viewport / 2 && bottom > viewport / 2;
-        });
-        if (index < 0) return;
-
-        const direction = Math.sign(event.deltaY);
-        const { top, bottom, height } = visible[index].getBoundingClientRect();
-        const hasRoom = direction > 0 ? bottom > viewport + 2 : top < -2;
-        if (height > viewport + 2 && hasRoom) return;
-
-        const next = visible[index + direction];
-        if (!next) return;
-        event.preventDefault();
-        lockedUntil = performance.now() + 600;
-        const bounds = next.getBoundingClientRect();
-        if (direction < 0 && bounds.height > viewport + 2) {
-            window.scrollTo({
-                top: window.scrollY + bounds.bottom - viewport,
-                behavior: reducedMotion.matches ? 'instant' : 'smooth'
-            });
-        } else {
-            scrollVerticallyTo(next);
+        if (screen.id === 'hero') {
+            if (document.getElementById('hero-fireworks')) add('assets/firework-frames.jpg');
+            const music = document.getElementById('background-music');
+            if (music) add(music.currentSrc || music.src || music.getAttribute('src'));
         }
-    }, { passive: false });
+        if (screen.id === 'wardrobe' && document.getElementById('outfit-deck')) add('assets/one-ring-card.png');
+    }
+
+    if (!('serviceWorker' in navigator)) return;
+    const secureContext = location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname);
+    if (!secureContext) return;
+
+    navigator.serviceWorker.register(new URL('service-worker.js', document.baseURI), { scope: new URL('./', document.baseURI).pathname })
+        .then(() => navigator.serviceWorker.ready)
+        .then(registration => registration.active?.postMessage({ type: 'PRECACHE_ASSETS', urls: assets }))
+        .catch(() => {});
 }
 
 function setUpRouteArrival() {
@@ -397,7 +407,7 @@ function setUpScheduleTrail() {
     observer.observe(trail);
 }
 
-function setUpOutfitPreview(deck) {
+function setUpOutfitPreview(deck, wasSwiped = () => false) {
     const preview = document.getElementById('outfit-preview');
     const close = document.getElementById('close-outfit-preview');
     const image = close.querySelector('img');
@@ -424,11 +434,15 @@ function setUpOutfitPreview(deck) {
             back.cancel();
         }
         preview.close();
+        document.documentElement.classList.remove('is-preview-open');
         activeCard.focus({ preventScroll: true });
         closing = false;
     }
 
     close.addEventListener('click', closePreview);
+    preview.addEventListener('click', event => {
+        if (event.target === preview) closePreview();
+    });
     preview.addEventListener('cancel', event => {
         event.preventDefault();
         closePreview();
@@ -443,13 +457,14 @@ function setUpOutfitPreview(deck) {
         photo.before(button);
         button.append(photo);
         button.addEventListener('click', () => {
-            if (preview.open || deck.getAttribute('aria-busy') === 'true') return;
+            if (wasSwiped() || preview.open || deck.getAttribute('aria-busy') === 'true') return;
             activeCard = button;
             const start = button.getBoundingClientRect();
             image.src = photo.currentSrc || photo.src;
             image.alt = photo.alt;
             image.style.objectPosition = getComputedStyle(photo).objectPosition;
             preview.showModal();
+            document.documentElement.classList.add('is-preview-open');
             restBox = close.getBoundingClientRect();
             if (!reducedMotion.matches) {
                 close.animate([
@@ -471,8 +486,9 @@ function setUpOutfitDeck() {
     let order = [...deck.children];
     let current = 0;
     let shuffling = false;
+    let suppressCardClickUntil = 0;
 
-    setUpOutfitPreview(deck);
+    setUpOutfitPreview(deck, () => performance.now() < suppressCardClickUntil);
     if (order.length < 3) return;
     deck.classList.add('is-carousel');
     controls.hidden = false;
@@ -514,6 +530,22 @@ function setUpOutfitDeck() {
             ], { duration: 420, easing: 'cubic-bezier(.24, .65, .3, 1)' });
         }
     }
+
+    let swipeStart;
+    deck.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+        swipeStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    }, { passive: true });
+    window.addEventListener('pointerup', event => {
+        if (!swipeStart || event.pointerId !== swipeStart.id) return;
+        const deltaX = event.clientX - swipeStart.x;
+        const deltaY = event.clientY - swipeStart.y;
+        swipeStart = undefined;
+        if (Math.abs(deltaX) < 38 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
+        suppressCardClickUntil = performance.now() + 450;
+        move(deltaX < 0 ? 1 : -1);
+    }, { passive: true });
+    window.addEventListener('pointercancel', () => { swipeStart = undefined; }, { passive: true });
 
     async function animateStack(cards, dealing) {
         const motion = cards.map((card, index) => {
@@ -675,6 +707,7 @@ function setUpGuestForm() {
 }
 
 setUpBackgroundMusic();
+setUpAssetPreloading();
 showWelcome();
 setUpFireworks();
 setUpDoor();

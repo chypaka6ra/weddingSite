@@ -19,7 +19,7 @@
   --paper: #f3e7cb;
   --ink: #32271b;
   --line: #aa8553;
-  --gutter: clamp(1rem, 5vw, 4rem);
+  --gutter: max(clamp(1rem, 5vw, 4rem), env(safe-area-inset-left), env(safe-area-inset-right));
   font-family: Aniron, Georgia, "Times New Roman", serif;
   background: var(--forest);
   color: var(--ink);
@@ -33,6 +33,7 @@ body {
   line-height: 1.6;
   overflow-x: clip;
 }
+#background-music { display: none; }
 img { display: block; max-width: 100%; }
 a { color: inherit; }
 button, input, textarea { font: inherit; }
@@ -43,12 +44,13 @@ html {
   -ms-overflow-style: none;
 }
 html::-webkit-scrollbar { display: none; }
+html.is-preview-open { overflow: hidden; overscroll-behavior: none; scroll-snap-type: none; }
 :where(main > header, main > section, .inside > section, .inside > footer) {
   min-block-size: 100vh;
   min-block-size: 100svh;
   min-block-size: 100dvh;
   scroll-snap-align: start;
-  scroll-snap-stop: always;
+  scroll-snap-stop: normal;
 }
 :focus-visible { outline: 3px solid #b07534; outline-offset: 4px; }
 h1, h2, h3 { font-weight: normal; line-height: 1.08; text-wrap: balance; }
@@ -279,6 +281,7 @@ p + p { margin-top: 0.8em; }
 .doorway-facade {
   width: 100%;
   height: 100%;
+  object-fit: cover;
 }
 
 .doorway::after {
@@ -296,19 +299,10 @@ p + p { margin-top: 0.8em; }
   left: 49.55%;
   top: 48.7%;
   width: 47.1%;
-  height: 71.5%;
+  aspect-ratio: 1;
   translate: -50% -50%;
   overflow: hidden;
   border-radius: 50%;
-}
-
-.doorway-opening::after {
-  position: absolute;
-  inset: 0;
-  content: "";
-  border-radius: inherit;
-  box-shadow: inset 0 .45rem .85rem #120c07a0, inset 0 0 .28rem #17100bd9;
-  pointer-events: none;
 }
 
 .door {
@@ -319,31 +313,17 @@ p + p { margin-top: 0.8em; }
   padding: 0;
   border: 1px solid #17392c;
   border-radius: 50%;
-  transform-origin: 100% center;
+  transform-origin: right center;
   transform: perspective(900px) rotateY(0deg);
   transition: transform 2.15s cubic-bezier(.42, .02, .25, 1);
-  background: radial-gradient(ellipse at 38% 36%, transparent 58%, #181d1390),
-    linear-gradient(110deg, #26180435, transparent 53%, #17271d35),
+  background: radial-gradient(circle at 38% 36%, transparent 58%, #181d1390),
     #16714d url("../assets/shire-green-door.jpg") center / cover no-repeat;
   box-shadow: inset -4px 0 6px #0e21169e, inset 0 2px 6px #171d139e;
-  filter: drop-shadow(-.45rem .35rem .35rem #160e09a8);
   cursor: pointer;
 }
-.door::before {
-  position: absolute;
-  inset: 0;
-  content: "";
-  border-radius: inherit;
-  background: linear-gradient(90deg, #2216098c, #1d211526 75%);
-  opacity: 0;
-  transition: opacity 2.15s cubic-bezier(.42, .02, .25, 1);
-}
 .door:focus-visible { outline: 3px solid #ffe4a0; outline-offset: -6px; }
-.door-nails {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
+.door-nails, .door-knob { position: absolute; pointer-events: none; }
+.door-nails { inset: 0; }
 .door-nails span {
   position: absolute;
   left: var(--x);
@@ -352,38 +332,21 @@ p + p { margin-top: 0.8em; }
   min-width: 2px;
   aspect-ratio: 1;
   translate: -50% -50%;
-  border-radius: 43% 48% 39% 45%;
+  border-radius: 50%;
   background: radial-gradient(circle at 34% 30%, #a69780, #655646 33%, #28231d 68%);
-  box-shadow: .06rem .09rem .08rem #0d160ed1, 0 0 0 1px #1824188c;
+  box-shadow: 0 0 0 1px #1824188c;
 }
 .door-knob {
-  position: absolute;
   left: 50%;
   top: 50%;
   width: 7%;
-  translate: -50% -50%;
   aspect-ratio: 1;
+  translate: -50% -50%;
   border-radius: 50%;
-  border: 1px solid #483326;
-  background: radial-gradient(circle, #765039 53%, #3d392a 57%, #bc9264 64%, #66462e 71%);
-  box-shadow: 1px 3px 5px #101710a8, 0 0 0 1px #34291e;
+  background: radial-gradient(circle at 35% 30%, #ffe1a0, #9d6628 55%, #3b2512);
+  box-shadow: .1rem .15rem .2rem #100d08;
 }
-.door-knob::before {
-  position: absolute;
-  inset: 12%;
-  content: "";
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 41% 37%, #d2ac7a 4%, #9f7047 15%, #473a29 22%, transparent 25%),
-    radial-gradient(circle, transparent 53%, #414131 56%, #ad8459 63%, #5e402b 72%),
-    repeating-conic-gradient(from 6deg, #41362a 0deg 7deg, #805a3b 10deg, #c49a68 18deg, #855836 29deg, #41362a 40deg 45deg);
-  box-shadow: inset 0 0 2px #241811;
-}
-.doorway.is-open .door {
-  transform: perspective(900px) rotateY(-80.4deg);
-  pointer-events: none;
-}
-.doorway.is-open .door::before { opacity: .8; }
+.doorway.is-open .door { transform: perspective(900px) rotateY(-105deg); }
 .door-help { margin: 0 var(--gutter); color: #f0dfb8; font-size: 1rem; }
 .door-help.is-dismissed { visibility: hidden; }
 
@@ -413,6 +376,40 @@ p + p { margin-top: 0.8em; }
   aspect-ratio: 3 / 2;
   transform: translate(-50%, -50%);
   background: url("../assets/wedding-invitation-hearth-daylight.png") center / cover no-repeat;
+}
+.letter-candles { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .letter-candles {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .letter-candles > span {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    width: .43%;
+    height: 1.55%;
+    translate: -50% -100%;
+    transform-origin: center bottom;
+    border-radius: 65% 35% 48% 52% / 78% 72% 28% 22%;
+    background: radial-gradient(ellipse at 50% 70%, #fff8df 10%, #ffd18a 44%, #f89b44aa 67%, transparent 76%);
+    filter: drop-shadow(0 0 .23rem #ffb456a0);
+    animation: letter-candle-flicker var(--period) ease-in-out var(--delay) infinite;
+  }
+  .letter-candles > span::before {
+    position: absolute;
+    inset: -130% -290%;
+    content: "";
+    background: radial-gradient(ellipse, #ffae5438, transparent 70%);
+  }
+}
+@keyframes letter-candle-flicker {
+  0%, 100% { transform: rotate(-5deg) scale(.86, .95); opacity: .46; }
+  24% { transform: rotate(7deg) scale(.75, 1.15); opacity: .78; }
+  52% { transform: rotate(-9deg) scale(1.05, .83); opacity: .33; }
+  77% { transform: rotate(4deg) scale(.9, 1.04); opacity: .68; }
 }
 .fireplace-effects { display: none; }
 @media (prefers-reduced-motion: no-preference) {
@@ -464,7 +461,7 @@ p + p { margin-top: 0.8em; }
   top: 30%;
   left: 50%;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   width: min(58cqw, clamp(8rem, 25cqh, 19rem));
   margin: 0;
   padding: clamp(.45rem, 1.15cqh, .8rem);
@@ -476,9 +473,9 @@ p + p { margin-top: 0.8em; }
 }
 .couple-frame img {
   width: 100%;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
-  object-position: center 32%;
+  object-position: center;
   background: #433721;
 }
 .invitation-envelope {
@@ -488,6 +485,11 @@ p + p { margin-top: 0.8em; }
   width: min(100% - var(--gutter) * 2, 22rem, 55cqh);
   aspect-ratio: 1.46;
   --envelope-fiber: url("../assets/evening-plan-parchment.png") center / 245% auto;
+  --envelope-wear:
+    radial-gradient(ellipse at 2% 91%, #78512f35, transparent 17%),
+    radial-gradient(ellipse at 94% 7%, #8a603a30, transparent 15%),
+    radial-gradient(ellipse at 27% 82%, #fff0cf68, transparent 13%),
+    radial-gradient(ellipse at 8% 23%, #f9e9c866, transparent 12%);
   transform: translateX(-50%);
   perspective: 900px;
   transition: opacity .55s ease, transform .55s ease;
@@ -500,51 +502,67 @@ p + p { margin-top: 0.8em; }
 .envelope-pocket, .envelope-flap {
   position: absolute;
   inset: 0;
-  border-radius: .12rem;
+  border-radius: .24rem .16rem .29rem .2rem / .18rem .28rem .19rem .24rem;
   transition: opacity .65s ease;
 }
 .envelope-pocket {
   z-index: 3;
   pointer-events: none;
   background:
-    linear-gradient(145deg, #e7d5b1aa, #bc9a6b60),
+    var(--envelope-wear),
+    linear-gradient(150deg, #eddbbd, #dbc5a5 58%, #bda180),
     var(--envelope-fiber);
-  box-shadow: inset 0 0 1rem #77512572, 0 .45rem 1.35rem #160d09ab;
+  background-blend-mode: normal, normal, normal, normal, multiply, normal;
+  box-shadow: inset 0 0 .45rem #87664555, 0 .12rem .22rem #1e110daa, .15rem .4rem .8rem #21120d75;
 }
+.envelope-pocket::before,
 .envelope-pocket::after {
   position: absolute;
   inset: 0;
   content: "";
+  border-radius: inherit;
+}
+.envelope-pocket::before {
+  background: #957450aa;
+  clip-path: polygon(0 100%, 50% 49.5%, 100% 100%);
+}
+.envelope-pocket::after {
   background:
-    linear-gradient(145deg, #fbf0d477, #bba07655),
+    linear-gradient(155deg, #ebd8b8, #dfc7a6 65%, #c4a684),
     var(--envelope-fiber);
-  clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+  background-blend-mode: multiply, normal;
+  clip-path: polygon(.7% 100%, 50% 50.5%, 99.3% 100%);
+  box-shadow: inset 0 -.16rem .35rem #7b573742;
 }
 .envelope-flap {
   z-index: 4;
-  height: 56%;
+  height: 54%;
   pointer-events: none;
   transform-origin: center top;
-  filter: drop-shadow(0 .15rem .16rem #38200fb3);
-  transition: transform .55s cubic-bezier(.36, .12, .28, 1), opacity .65s ease, z-index 0s .26s;
+  filter: drop-shadow(0 .08rem .06rem #3b2411be) drop-shadow(.06rem .20rem .23rem #49301670);
+  transition: transform .55s cubic-bezier(.36, .12, .28, 1), opacity .65s ease, filter .55s ease, z-index 0s .26s;
 }
 .envelope-flap::before {
   position: absolute;
   inset: 0;
   content: "";
+  border-radius: inherit;
   background:
-    linear-gradient(155deg, #fff5d5a0, #9f7b5048),
+    var(--envelope-wear),
+    radial-gradient(ellipse at 47% 20%, #fff1d850, transparent 70%),
+    linear-gradient(155deg, #efddbf, #e1ccac 58%, #bc9a73),
     var(--envelope-fiber);
-  clip-path: polygon(0 0, 100% 0, 96% 15%, 54% 96%, 50% 100%, 46% 96%, 4% 15%);
+  background-blend-mode: normal, normal, normal, normal, soft-light, multiply, normal;
+  clip-path: polygon(0 0, 100% 0, 99% 7%, 94% 19%, 54% 96%, 50% 100%, 46% 96%, 6% 19%, 1% 7%);
 }
 .envelope-seal {
   position: absolute;
   left: 50%;
-  top: 94%;
-  width: clamp(3.2rem, 9cqh, 5rem);
+  top: 97%;
+  width: clamp(5.2728rem, 15.379cqh, 8.5683rem);
   height: auto;
-  transform: translate(-50%, -50%);
-  filter: drop-shadow(0 .18rem .24rem #38200fb3);
+  transform: translate(-50%, -50%) rotate(-7deg);
+  filter: saturate(.82) brightness(.86) drop-shadow(.055rem .1rem .12rem #3b2111ba);
   object-fit: contain;
 }
 .envelope-button {
@@ -556,20 +574,22 @@ p + p { margin-top: 0.8em; }
   padding: .6rem .35rem;
   border: 0;
   border-radius: .24rem;
-  color: #522b1f;
+  color: #301a13;
   background: transparent;
   cursor: pointer;
   font-size: clamp(.78rem, 3.5vw, .98rem);
+  text-shadow: 0 1px #e6c6a267;
   -webkit-tap-highlight-color: transparent;
 }
 .envelope-button:active {
-  color: #522b1f;
+  color: #301a13;
   background: transparent;
 }
 .envelope-button:focus-visible { outline: 3px solid #ffe4a8; }
 .invitation-envelope.is-open .envelope-flap {
   z-index: 1;
   transform: rotateX(180deg);
+  filter: drop-shadow(0 .05rem .1rem #39210f70);
 }
 .invitation-envelope.is-read :is(.envelope-flap, .envelope-pocket) { opacity: 0; }
 .letter-copy {
@@ -678,16 +698,18 @@ p + p { margin-top: 0.8em; }
 }
 .route-schedule-mini {
   position: absolute;
-  top: 56%;
-  left: 68%;
+  top: 52.5%;
+  left: 61.5%;
   display: block;
-  width: clamp(7rem, 12vw, 11rem);
+  width: clamp(4.35rem, 7.4vw, 6.8rem);
   aspect-ratio: 2 / 3;
   overflow: hidden;
-  border: 1px solid #816347;
-  color: #493421;
-  box-shadow: .2rem .35rem .65rem #23150f9e, 0 .08rem .14rem #fff0d288 inset;
-  transform: translate(-50%, -50%) perspective(52rem) rotateX(38deg) rotateZ(-8deg);
+  border: 0;
+  border-radius: 50% 50% 48% 52% / 2.5% 2.5% 5% 5%;
+  color: #392415;
+  background: linear-gradient(114deg, #916338 0%, #b0865b 18%, #c3a17a 45%, #b18b61 68%, #95683f 100%);
+  box-shadow: .04rem .06rem .08rem #29180d9c, .13rem .17rem .24rem -.06rem #29180d70;
+  transform: translate(-50%, -50%) perspective(28rem) skewX(-39deg) rotateX(61deg) rotateZ(2deg);
   transform-origin: center;
   text-decoration: none;
   container-type: inline-size;
@@ -699,19 +721,32 @@ p + p { margin-top: 0.8em; }
   width: 100%;
   height: 100%;
   object-fit: fill;
+  filter: grayscale(1);
+  mix-blend-mode: multiply;
+  opacity: .35;
+}
+.route-schedule-mini::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  border-radius: inherit;
+  background: radial-gradient(ellipse at 40% 22%, #dfb78a24, transparent 66%), linear-gradient(140deg, transparent 61%, #75471c29 100%);
+  pointer-events: none;
 }
 .route-schedule-mini-copy {
   position: absolute;
-  inset: 33% 9% 9%;
+  inset: 10% 9% 9%;
   display: grid;
-  align-content: center;
-  gap: .55em;
+  align-content: stretch;
   text-align: center;
-  font-size: clamp(.42rem, 4cqw, .7rem);
-  line-height: 1.35;
-  text-shadow: 0 0 2px #f4e3c2;
+  font-size: calc(clamp(.42rem, 4cqw, .7rem) / 3);
+  line-height: 1.12;
 }
-.route-schedule-mini-copy strong { font-weight: normal; }
+.route-schedule-mini-list { display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); min-height: 0; padding: 0; margin: 0; list-style: none; }
+.route-schedule-mini-list li { display: grid; align-content: center; gap: .05em; border-top: 1px solid #8060439c; }
+.route-schedule-mini-list li:last-child { border-bottom: 1px solid #8060439c; }
+.route-schedule-mini-list time { color: #724016; font-size: 1.22em; }
+.route-schedule-mini-list li > span { font-size: .73em; }
 .route-schedule-mini:hover, .route-schedule-mini:focus-visible {
   filter: brightness(1.08);
   outline: 2px solid #f1d194;
@@ -954,7 +989,7 @@ p + p { margin-top: 0.8em; }
 .outfit-deck.is-face-down .outfit-card-button { transform: rotateY(180deg); }
 .outfit-deck[aria-busy="true"] .outfit-card-button { pointer-events: none; }
 .outfit-deck [data-position="previous"] { transform: translateX(-67%) rotate(-8deg) scale(.9); }
-.outfit-deck [data-position="current"] { z-index: 1; transform: rotate(1deg); }
+.outfit-deck [data-position="current"] { z-index: 1; transform: scale(1.1) rotate(1deg); }
 .outfit-deck [data-position="next"] { transform: translateX(67%) rotate(8deg) scale(.9); }
 
 .outfit-controls {
@@ -1001,6 +1036,8 @@ p + p { margin-top: 0.8em; }
   margin-top: .25rem;
   object-fit: contain;
 }
+.gifts-scene { position: relative; display: block; }
+.gifts-scene img { display: block; width: 100%; height: auto; max-height: inherit; object-fit: inherit; }
 .gifts .footer {
   width: 100%;
   padding: .25rem var(--gutter) 0;
@@ -1008,10 +1045,41 @@ p + p { margin-top: 0.8em; }
 }
 @media (max-width: 40rem) {
   .gifts-scene {
+    display: block;
     aspect-ratio: 1;
     max-height: 40vh;
     object-fit: cover;
   }
+}
+
+@media (max-width: 40rem) and (orientation: portrait) {
+  .gifts {
+    position: relative;
+    isolation: isolate;
+    grid-template-rows: auto auto 1fr auto;
+    align-content: stretch;
+    gap: .75rem;
+    padding-block: max(4rem, calc(env(safe-area-inset-top) + 2.5rem)) max(.6rem, calc(env(safe-area-inset-bottom) + .25rem));
+    background:
+      linear-gradient(180deg, rgb(43 28 21 / 75%) 0%, rgb(43 28 21 / 30%) 35%, rgb(43 28 21 / 22%) 66%, rgb(43 28 21 / 78%) 100%),
+      #2b1c15 url("../assets/shire-gifts-sideboard-mobile.png") center / cover no-repeat;
+  }
+  .gifts h2, .gifts > p { align-self: start; }
+  .gifts > p { margin-block: 0; }
+  .gifts .footer { align-self: end; }
+  .gifts > :not(.gifts-scene) { position: relative; z-index: 1; text-shadow: 0 2px 8px #1a100b, 0 1px 3px #1a100b; }
+  .gifts-scene {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    aspect-ratio: auto;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .gifts-scene > img { width: 100%; height: 100%; max-height: none; object-fit: cover; visibility: hidden; }
 }
 
 .kitchen {
@@ -1043,32 +1111,48 @@ p + p { margin-top: 0.8em; }
 
 .rsvp {
   position: relative;
+  display: grid;
+  grid-template-rows: 1fr;
   isolation: isolate;
   overflow: clip;
   padding: clamp(8rem, 24vw, 21rem) var(--gutter) clamp(3rem, 9vw, 7rem);
   background: #422619;
 }
 
-.rsvp::before {
+.rsvp-backdrop {
   position: absolute;
   inset: 0 0 auto;
   z-index: -1;
   height: max(100%, 35rem);
   max-height: 65rem;
-  content: "";
+  overflow: hidden;
+  container-type: size;
   background: linear-gradient(180deg, #26161050, transparent 22% 70%, #422619),
-    #422619 url("../assets/shire-writing-desk.jpg") center top / cover no-repeat;
+    #422619 url("../assets/shire-writing-desk-quill-shadows.png") center top / cover no-repeat;
 }
+
+.rsvp-candles {
+  inset: 0 auto auto 50%;
+  width: max(100cqw, 150cqh);
+  aspect-ratio: 3 / 2;
+  translate: -50% 0;
+}
+.rsvp-candles > span { width: .42%; height: 2.25%; }
 
 .guest-book {
   --book-opening-time: .95s;
   --book-opening-ease: cubic-bezier(.35, .02, .25, 1);
-  --book-surface: perspective(1450px) rotateX(18deg);
-  --book-open-shift: 50%;
+  --book-surface: perspective(1450px) rotateX(34deg);
+  --book-closed-offset: translate(clamp(1rem, 5vw, 5rem), clamp(-4.5rem, -4vw, -1.5rem));
+  --book-open-surface: perspective(1450px) rotateX(27deg);
+  --book-page-width: 50cqw;
   --book-final-turn-delay: 2.266s;
   --book-leaf-inset: .15rem .2rem .15rem .1rem;
   display: grid;
+  position: relative;
+  align-self: end;
   width: min(100%, 63rem);
+  container-type: inline-size;
   margin-inline: auto;
 }
 .guest-book-binding {
@@ -1078,15 +1162,16 @@ p + p { margin-top: 0.8em; }
   justify-self: center;
   align-self: start;
   width: 50%;
-  aspect-ratio: 148 / 210;
+  aspect-ratio: 210 / 297;
   container-type: inline-size;
   perspective: 1800px;
   border-radius: .2rem .5rem .5rem .2rem;
   background: linear-gradient(90deg, #ae855b, #f3deaf 8%, #fff0cd);
-  box-shadow: .13rem .31rem 0 #b18f60, .14rem .35rem .52rem #180c07b8;
+  box-shadow: .13rem .31rem 0 #96734f, .14rem .39rem .23rem #241208d4, .44rem .70rem .88rem -.12rem #281608a6, .75rem 1rem 1.5rem -.36rem #38201072;
   transform-origin: center bottom;
-  transform: translateX(0) var(--book-surface) rotateZ(-2.5deg);
-  transition: transform var(--book-opening-time) var(--book-opening-ease);
+  transform: var(--book-closed-offset) var(--book-surface) rotateZ(-2.5deg);
+  transition: transform var(--book-opening-time) var(--book-opening-ease),
+    transform-origin var(--book-opening-time) var(--book-opening-ease);
 }
 .guest-book-binding::after {
   position: absolute;
@@ -1109,12 +1194,13 @@ p + p { margin-top: 0.8em; }
   display: grid;
   place-items: end center;
   padding: 1.1rem 1.1rem 26%;
-  border: 1px solid #591b1e;
+  border: 1px solid #522920;
   border-radius: .2rem .5rem .5rem .2rem;
-  color: #f3d9a3;
-  background: linear-gradient(95deg, #38101732, transparent 28%, #4f171628),
-    #8d292b url("../assets/shire-red-book-cover.jpg") center / 100% 100% no-repeat;
-  box-shadow: inset .32rem 0 .45rem #3b111779, .12rem .19rem 0 #4c231e, .16rem .32rem 0 #ba9767, .22rem .39rem .54rem #180c07bb;
+  color: #e8c58d;
+  background: linear-gradient(137deg, #e6b07a68 2%, #b58163 32%, #88644f 72%, #684733),
+    #71342c url("../assets/shire-red-book-cover.jpg") center / 100% 100% no-repeat;
+  background-blend-mode: multiply, normal;
+  box-shadow: inset .3rem 0 .5rem #35191084, inset 0 .06rem .13rem #d3956355, .12rem .19rem 0 #47241a, .16rem .32rem 0 #9c784f;
   text-align: center;
   transform-origin: left center;
   transform: rotateY(0deg);
@@ -1133,7 +1219,12 @@ p + p { margin-top: 0.8em; }
 }
 .guest-book-cover-label strong { font-size: clamp(1.25rem, 3.2vw, 2.1rem); font-weight: normal; }
 .guest-book-cover:focus-visible { outline: 3px solid #ffe4a8; }
-.guest-book-binding.is-opening { transform: translateX(var(--book-open-shift)) var(--book-surface) rotateZ(0deg); }
+.guest-book-binding.is-opening {
+  transform-origin: center;
+  --book-open-scale: max(1, calc(36vw / var(--book-page-width)));
+  transform: translateX(calc((100% - .25rem) * var(--book-open-scale)))
+    var(--book-open-surface) scale(var(--book-open-scale));
+}
 .guest-book-binding.is-opening .guest-book-cover { transform: rotateY(-174deg); pointer-events: none; }
 
 .guest-book-leaf {
@@ -1178,9 +1269,6 @@ p + p { margin-top: 0.8em; }
   text-align: left;
   transform: rotateY(180deg) translateZ(1px);
 }
-.guest-book-binding.is-opening .guest-book-underleaf-ink {
-  animation: guest-book-hide-ink 0s var(--book-final-turn-delay) forwards;
-}
 .guest-book-underleaf::after {
   position: absolute;
   inset-block: calc(.15rem - 1px);
@@ -1206,9 +1294,6 @@ p + p { margin-top: 0.8em; }
 }
 @keyframes guest-book-reveal-ribbon {
   to { visibility: visible; }
-}
-@keyframes guest-book-hide-ink {
-  to { visibility: hidden; }
 }
 .guest-book-print p { text-align: left; hyphens: auto; }
 .guest-book-print p + p { margin-top: .55em; }
@@ -1246,11 +1331,12 @@ p + p { margin-top: 0.8em; }
 }
 #guest-form {
   height: 100%;
+  overflow: auto;
   padding: clamp(1rem, 6cqw, 2rem);
   transform: rotateY(180deg) translateZ(1px);
   pointer-events: auto;
 }
-.guest-book-page { display: grid; align-content: start; gap: .65rem; min-width: 0; }
+.guest-book-page { display: flex; flex-direction: column; min-height: 100%; min-width: 0; gap: .65rem; }
 .guest-book-page h2 { font-size: clamp(1.35rem, 3vw, 2.3rem); }
 .guest-book-page > p { margin-bottom: .35rem; }
 :is(#guest-form, .kitchen-options) fieldset { display: grid; gap: .35rem; border: 0; min-width: 0; margin: .55rem 0; padding: 0; }
@@ -1267,35 +1353,20 @@ p + p { margin-top: 0.8em; }
   color: var(--ink);
 }
 #guest-form .button {
-  justify-self: start;
-  margin-block-start: 2rem;
+  align-self: start;
+  margin-block-start: auto;
 }
-.guest-book-field { position: relative; }
-#guest-form .guest-book-field + fieldset { margin-block-start: 2rem; }
+#guest-form fieldset { gap: .15rem; margin-block: .2rem; }
 .guest-book-hint {
-  position: absolute;
-  z-index: 1;
-  inset-block-start: calc(100% + .3rem);
-  inset-inline-start: 0;
+  width: fit-content;
   max-width: 100%;
-  margin: 0;
-  padding: .35rem .65rem;
-  border: 1px solid #d5ab73;
+  margin: .15rem 0 0;
+  padding: .15rem .35rem;
   border-radius: .2rem;
   background: #732a32;
   color: #fff1d2;
-  box-shadow: 0 .2rem .4rem #49251c55;
-  font-size: .85em;
-  line-height: 1.4;
-  pointer-events: none;
-}
-.guest-book-hint::before {
-  position: absolute;
-  bottom: 100%;
-  left: .65rem;
-  border: .3rem solid transparent;
-  border-bottom-color: #d5ab73;
-  content: "";
+  font-size: .75em;
+  line-height: 1.2;
 }
 #guest-form #guest-name[aria-invalid="true"] { border-color: #8d292b; }
 .footer {
@@ -1345,6 +1416,12 @@ html.is-loading { overflow: hidden; }
     aspect-ratio: 2 / 3;
     background-image: url("../assets/wedding-invitation-hearth-mobile.png");
   }
+  .letter-candles > span {
+    top: var(--mobile-y);
+    left: var(--mobile-x);
+    width: .5%;
+    height: .94%;
+  }
   .couple-frame {
     top: 34%;
     width: min(48cqw, 23cqh);
@@ -1357,7 +1434,7 @@ html.is-loading { overflow: hidden; }
     width: 11%;
     height: 8%;
   }
-  .hero { --scene-x: 7%; --scene-y: 50%; }
+  .hero { --scene-x: 7%; --scene-y: 50%; height: 100vh; height: 100svh; height: 100dvh; }
   .hero h1 span { display: block; }
   .hero h1 { line-height: 1; }
   .hero .eyebrow { font-size: clamp(.85rem, 3.65vw, 1.05rem); }
@@ -1366,23 +1443,16 @@ html.is-loading { overflow: hidden; }
     grid-template-columns: minmax(0, 1fr);
     position: relative;
     isolation: isolate;
-    align-content: center;
+    align-content: stretch;
     gap: 0;
     overflow: clip;
+    height: 100vh;
+    height: 100svh;
+    height: 100dvh;
     min-height: 100svh;
     min-height: 100dvh;
     padding-block: 0;
     background: #17271d;
-  }
-  .doorstep::before {
-    position: absolute;
-    inset: -1rem;
-    z-index: -1;
-    content: "";
-    background: linear-gradient(#17271d70, #17271d35 45%, #17271d88),
-      url("../assets/shire-cottage-entrance-mobile.png") center / cover no-repeat;
-    filter: blur(9px);
-    transform: scale(1.04);
   }
   .doorstep-copy {
     position: absolute;
@@ -1396,20 +1466,24 @@ html.is-loading { overflow: hidden; }
   .doorstep h2 { font-size: clamp(1.7rem, 7.5vw, 3rem); }
   .doorstep-copy > p:last-child { font-size: .86rem; line-height: 1.3; }
   .doorway {
-    left: 50%;
-    position: relative;
+    position: absolute;
+    inset: 0;
     z-index: 1;
-    justify-self: center;
-    width: 100vw;
+    width: 100%;
+    height: 100%;
     max-width: none;
-    aspect-ratio: 2 / 3;
-    translate: -50% 0;
+    aspect-ratio: auto;
+    translate: none;
   }
+  .doorway { container-type: size; }
+  .doorway picture { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .doorway-facade { object-fit: cover; object-position: center; }
   .doorway-opening {
-    left: 49.6%;
-    top: 47.8%;
-    width: 46.7%;
-    height: 32.2%;
+    /* Match the width of the 1:2 facade after object-fit: cover. */
+    --facade-width: max(100cqw, 50cqh);
+    left: calc(50% - var(--facade-width) * .004);
+    top: calc(50% - var(--facade-width) * .044);
+    width: calc(var(--facade-width) * .467);
   }
   .door-help {
     position: absolute;
@@ -1421,8 +1495,27 @@ html.is-loading { overflow: hidden; }
     text-shadow: 0 1px 5px #0e1a12, 0 0 10px #0e1a12;
   }
   .doorway::after {
-    background: linear-gradient(to bottom, var(--forest), transparent 8%, transparent 91%, var(--forest));
+    background: linear-gradient(to bottom, #17271d62, transparent 17%, transparent 81%, #17271d5c);
   }
+  .letter-room { height: 100vh; height: 100svh; height: 100dvh; min-height: 100dvh; overflow: clip; }
+  .letter { height: 100vh; height: 100svh; height: 100dvh; }
+  .rsvp-backdrop {
+    inset: 0;
+    height: 100%;
+    max-height: none;
+    background-color: #422619;
+    background-image: linear-gradient(180deg, #26161050, transparent 22% 70%, #422619), url("../assets/shire-writing-desk-mobile-long-quill-recolored.png");
+    background-size: 100% 100%, cover;
+    background-position: center, center;
+    background-repeat: no-repeat;
+  }
+  .rsvp-candles {
+    top: 50%;
+    width: max(100cqw, calc(100cqh * 864 / 1821));
+    aspect-ratio: 864 / 1821;
+    translate: -50% -50%;
+  }
+  .rsvp-candles > span { width: .58%; height: 1.35%; }
   .route-section {
     position: relative;
     display: block;
@@ -1451,7 +1544,7 @@ html.is-loading { overflow: hidden; }
     height: 100%;
     overflow: hidden;
   }
-  .route-desk-camera { height: 100%; transform: scale(1); }
+  .route-desk-camera { height: 100%; container-type: size; transform: scale(1); }
   .route-desk-image, .route-desk-scene { width: 100%; height: 100%; }
   .route-desk-picture::after {
     position: absolute;
@@ -1479,11 +1572,12 @@ html.is-loading { overflow: hidden; }
     margin-inline-start: 0;
   }
   .route-schedule-mini {
-    top: 52%;
-    left: 63.3%;
-    width: clamp(2.2rem, 9vw, 2.4rem);
+    --scene-width: max(100cqw, calc(100cqh * 2 / 3));
+    top: calc(50% - var(--scene-width) * .05);
+    left: calc(50% + var(--scene-width) * .135);
+    width: clamp(3.2rem, 13vw, 4rem);
   }
-  .route-schedule-mini-copy { font-size: clamp(.3rem, 4cqw, .43rem); gap: .35em; }
+  .route-schedule-mini-copy { font-size: calc(clamp(.4rem, 3.2cqw, .55rem) / 3); }
   .route-destination {
     top: 50%;
     left: 50%;
@@ -1516,6 +1610,7 @@ html.is-loading { overflow: hidden; }
   .outfit-deck.is-carousel li { width: min(52%, 17rem); }
   .outfit-deck [data-position="previous"] { transform: translateX(-49%) rotate(-8deg) scale(.86); }
   .outfit-deck [data-position="next"] { transform: translateX(49%) rotate(8deg) scale(.86); }
+  .outfit-deck.is-carousel { touch-action: pan-y pinch-zoom; overscroll-behavior-x: contain; }
   .outfit-controls .button { min-height: 44px; }
   .hobbit-wardrobe-columns { grid-template-columns: 1fr; }
   .kitchen {
@@ -1531,23 +1626,17 @@ html.is-loading { overflow: hidden; }
   .kitchen-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
   .kitchen-options fieldset label { gap: .3rem; }
   .kitchen-options input[type="checkbox"] { flex: 0 0 auto; margin: 0; }
-  .guest-book { --book-surface: perspective(1300px) rotateX(6deg); --book-open-shift: 94%; }
+  .guest-book { --book-page-width: min(82cqw, 22rem); --book-surface: perspective(1300px) rotateX(28deg); --book-closed-offset: translate(0, clamp(-1.5rem, -3svh, -.5rem)); --book-open-surface: perspective(1300px) rotateX(18deg); }
   .guest-book-binding { width: min(82%, 22rem); }
-  .guest-book-binding.is-opening {
-    background: none;
-    box-shadow: none;
-  }
-  .guest-book-binding.is-opening .guest-book-underleaf { right: auto; width: 12%; padding: 0; }
-  .guest-book-underleaf::after { right: 32%; }
   :is(#guest-form, .kitchen-options) fieldset label {
     min-height: 44px;
     align-items: center;
   }
-  #guest-form .guest-book-field + fieldset { margin-block-start: 3.2rem; }
-  #guest-form .button {
-    min-height: 44px;
-    margin-block-start: 2.75rem;
-  }
+  .guest-book-page { gap: .25rem; font-size: .78rem; line-height: 1.22; }
+  .guest-book-page > p { margin-bottom: 0; }
+  #guest-form { padding: clamp(.55rem, 3.6cqw, .85rem); }
+  #guest-form fieldset label { min-height: 1.85rem; }
+  #guest-form .button { min-height: 2.4rem; padding: .3rem .6rem; font-size: inherit; line-height: 1.2; }
   .rsvp {
     padding-block: clamp(4rem, min(20vw, 12svh), 8rem) clamp(1.5rem, 6svh, 3rem);
   }
@@ -1557,7 +1646,6 @@ html.is-loading { overflow: hidden; }
 /* Short phones: use the available height as well as width for vertical spacing. */
 @media (max-width: 42rem) and (max-height: 48rem) {
   .doorstep { gap: .65rem; padding-block: .75rem; }
-  .doorway { width: min(100vw, max(12rem, calc(66.666svh - 3rem))); }
   .doorstep h2 { margin-block: .15rem .35rem; }
   .wardrobe { padding-block: .65rem; }
   .wardrobe-cards-screen h2 { margin-bottom: .35rem; }
@@ -1573,16 +1661,15 @@ html.is-loading { overflow: hidden; }
   .kitchen-menu > p { margin-block: .5rem .85rem; }
   .kitchen-options { font-size: .76rem; }
   .rsvp {
-    padding-block: clamp(3.2rem, min(16vw, 9svh), 5rem) 1rem;
+    padding-block: clamp(3.2rem, min(16vw, 9svh), 5rem) calc(2rem + env(safe-area-inset-bottom));
   }
-  .guest-book-page { gap: .35rem; font-size: .78rem; line-height: 1.28; }
+  .guest-book-page { gap: .25rem; font-size: .76rem; line-height: 1.2; }
   .guest-book-page h2 { font-size: clamp(1.15rem, 4vw, 1.45rem); }
   .guest-book-page > p { margin-bottom: 0; }
-  #guest-form { padding: clamp(.65rem, 5cqw, 1rem); }
+  #guest-form { padding: clamp(.5rem, 3.5cqw, .7rem); }
   #guest-form #guest-name { min-height: 2.25rem; }
-  #guest-form .guest-book-field + fieldset { margin-block-start: 1rem; }
-  #guest-form :is(.guest-book-field, fieldset) label { min-height: 2.25rem; }
-  #guest-form .button { min-height: 2.4rem; margin-block-start: 1rem; }
+  #guest-form fieldset label { min-height: 1.75rem; }
+  #guest-form .button { min-height: 2.4rem; }
   .gifts { gap: .45rem; }
   .gifts-scene { max-height: 34svh; }
   .hobbit-wardrobe { font-size: clamp(.68rem, 2.7vw, .78rem); line-height: 1.28; }
@@ -1600,16 +1687,6 @@ html.is-loading { overflow: hidden; }
     gap: .35rem;
     padding-block: .4rem;
     background: #17271d;
-  }
-  .doorstep::before {
-    position: absolute;
-    inset: -1rem;
-    z-index: -1;
-    content: "";
-    background: linear-gradient(#17271d70, #17271d35 45%, #17271d88),
-      url("../assets/shire-cottage-entrance.jpg") center / cover no-repeat;
-    filter: blur(9px);
-    transform: scale(1.04);
   }
   .doorstep-copy { position: relative; inset: auto; width: min(100% - var(--gutter) * 2, 37rem); justify-self: center; }
   .doorstep h2 { font-size: clamp(1.35rem, 4.5svh, 1.8rem); margin-block: .15rem .3rem; }
@@ -1647,8 +1724,14 @@ html.is-loading { overflow: hidden; }
   .route-desk, .route-desk-picture, .route-desk-camera { height: 100%; overflow: hidden; }
   .route-desk-image, .route-desk-scene { width: 100%; height: 100%; }
   .route-desk-scene { object-fit: cover; }
-  .route-schedule-mini { top: 55%; left: 68%; width: clamp(3.2rem, 9svh, 4rem); }
-  .route-schedule-mini-copy { font-size: clamp(.35rem, 3.2cqw, .48rem); }
+  .route-desk-camera { container-type: size; }
+  .route-schedule-mini {
+    --scene-width: max(100cqw, calc(100cqh * 1.5));
+    top: calc(50% + var(--scene-width) * .017);
+    left: calc(50% + var(--scene-width) * .115);
+    width: clamp(2.85rem, 8.7svh, 3.7rem);
+  }
+  .route-schedule-mini-copy { font-size: calc(clamp(.4rem, 3.2cqw, .52rem) / 3); }
   .route-destination { top: 50%; left: 50%; translate: -50% -50%; }
   .schedule-section { gap: .35rem; padding-block: .5rem; }
   .schedule-section > h2 { font-size: clamp(1.15rem, 4svh, 1.65rem); }
@@ -1674,13 +1757,13 @@ html.is-loading { overflow: hidden; }
   .kitchen-options { gap: .3rem; font-size: clamp(.65rem, 2.1svh, .78rem); line-height: 1.24; }
   .kitchen-choices { gap: .3rem .6rem; }
   .rsvp { padding-block: 1rem; }
-  .guest-book { width: min(100%, 78svh); --book-open-shift: 94%; --book-surface: perspective(1300px) rotateX(6deg); }
+  .guest-book { width: min(100%, 78svh); --book-page-width: 82cqw; --book-surface: perspective(1300px) rotateX(28deg); --book-closed-offset: translate(0, clamp(-1.5rem, -3svh, -.5rem)); --book-open-surface: perspective(1300px) rotateX(18deg); }
   .guest-book-binding { width: 82%; }
-  .guest-book-page { gap: .3rem; font-size: clamp(.65rem, 2svh, .78rem); line-height: 1.24; }
+  .guest-book-page { gap: .2rem; font-size: clamp(.65rem, 2svh, .78rem); line-height: 1.2; }
+  .guest-book-page > p { margin-bottom: 0; }
   #guest-form { padding: .55rem; }
-  #guest-form .guest-book-field + fieldset { margin-block-start: .5rem; }
   #guest-form :is(.guest-book-field, fieldset) label { min-height: 1.8rem; }
-  #guest-form .button { min-height: 1.9rem; margin-block-start: .5rem; }
+  #guest-form .button { min-height: 1.9rem; padding: .25rem .55rem; font-size: inherit; line-height: 1.2; }
   .gifts { gap: .35rem; padding-block: .5rem; }
   .gifts h2 { font-size: clamp(1.2rem, 5svh, 1.7rem); }
   .gifts p, .gifts .footer { font-size: clamp(.68rem, 2svh, .8rem); line-height: 1.25; }
@@ -1699,7 +1782,6 @@ html.is-loading { overflow: hidden; }
     visibility: visible;
     transform: rotateY(-180deg);
   }
-  .guest-book-binding.is-opening .guest-book-underleaf-ink { animation: none; visibility: hidden; }
   .guest-book-binding.is-opening .guest-book-underleaf::after { animation: none; visibility: visible; }
   .schedule-print { animation: none; opacity: .5; }
 }
