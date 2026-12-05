@@ -2,6 +2,161 @@
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+function setUpFireworks() {
+    const canvas = document.getElementById('hero-fireworks');
+    const context = canvas.getContext('2d');
+    const scene = canvas.parentElement.querySelector('.hero-foreground img');
+    const sprite = new Image();
+    // Source rectangle followed by the burst center in the original sheet.
+    const launch = [185, 555, 330, 470, 365, 605];
+    const frames = [
+        [625, 550, 170, 150, 715, 628],
+        [1010, 511, 260, 265, 1143, 636],
+        [1535, 463, 350, 332, 1710, 602],
+        [2170, 418, 485, 420, 2400, 608],
+        [2950, 302, 590, 540, 3240, 618],
+        [3870, 227, 870, 744, 4290, 645],
+        [3840, 1310, 985, 910, 4320, 1850],
+        [2580, 1220, 1140, 1080, 3135, 1830],
+        [1300, 1180, 1130, 1140, 1875, 1810],
+        [35, 1115, 1180, 1200, 635, 1740]
+    ];
+    const bursts = [
+        { launch: [.12, .43], target: [.23, .15] },
+        { launch: [.17, .45], target: [.29, .10] },
+        { launch: [.085, .42], target: [.13, .22] },
+        { launch: [.21, .46], target: [.34, .18] }
+    ];
+    const hues = [0, 86, 34, 278];
+    const burstTimes = [0, .06, .125, .20, .30, .45, .68, 1, 1.3, 1.64];
+    const burstRadii = [68, 115, 155, 209, 265, 380, 440, 520, 545, 570];
+    const lastBurstTime = burstTimes.at(-1);
+    const emberDuration = .5;
+    const emberOpacity = .65;
+    const interval = 1.2;
+    const launchSpeed = 520; // CSS pixels per second.
+    let active = false;
+    let request = 0;
+    let start;
+    let layout;
+
+    function measurePaths(width, height) {
+        const canvasBox = canvas.getBoundingClientRect();
+        const imageBox = scene.getBoundingClientRect();
+        const imageX = imageBox.left - canvasBox.left;
+        const imageY = imageBox.top - canvasBox.top;
+        const anchorX = imageX + imageBox.width * .105;
+        const horizontalScale = Math.min(1, (width * .48 - anchorX) / (imageBox.width * .235));
+        const paths = bursts.map(({ launch: [startX, startY], target: [left, top] }) => {
+            const originX = imageX + imageBox.width * startX;
+            const originY = imageY + imageBox.height * startY;
+            const x = anchorX + imageBox.width * (left - .105) * horizontalScale;
+            const y = Math.max(height * .095, imageY + imageBox.height * top);
+            const dx = x - originX;
+            const dy = y - originY;
+            const launchTime = Math.hypot(dx, dy) / launchSpeed;
+            return { originX, originY, x, y, dx, dy, launchTime };
+        });
+        return { width, height, paths };
+    }
+
+    function drawFrame(frame, x, y, scale, opacity) {
+        const [left, top, width, height, centerX, centerY] = frame;
+        context.globalAlpha = opacity;
+        context.drawImage(sprite, left, top, width, height,
+            x + (left - centerX) * scale, y + (top - centerY) * scale,
+            width * scale, height * scale);
+    }
+
+    function draw(now) {
+        start ??= now;
+        const width = canvas.clientWidth;
+        const height = canvas.clientHeight;
+        const density = Math.min(window.devicePixelRatio || 1, 1.5);
+        const pixelWidth = Math.round(width * density);
+        const pixelHeight = Math.round(height * density);
+        if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+            canvas.width = pixelWidth;
+            canvas.height = pixelHeight;
+        }
+        if (!layout || layout.width !== width || layout.height !== height) {
+            layout = measurePaths(width, height);
+        }
+        context.setTransform(density, 0, 0, density, 0, 0);
+        context.clearRect(0, 0, width, height);
+        context.globalCompositeOperation = 'lighter';
+
+        const elapsed = (now - start) / 1000;
+        const cycle = bursts.length * interval;
+        const scale = Math.min(width * .29, height * .32, 235) / 1050;
+        layout.paths.forEach(({ originX, originY, x, y, dx, dy, launchTime }, index) => {
+            const offset = elapsed - index * interval;
+            if (offset < 0) return;
+            const time = offset % cycle;
+            const hue = hues[(index + Math.floor(offset / cycle)) % hues.length];
+            context.filter = `hue-rotate(${hue}deg)`;
+            if (time < launchTime) {
+                const progress = time / launchTime;
+                const rocketX = originX + dx * progress;
+                const rocketY = originY + dy * progress;
+                const heading = Math.atan2(dy, dx);
+                context.save();
+                context.translate(rocketX, rocketY);
+                context.rotate(heading + Math.PI * .39);
+                drawFrame(launch, 0, 0, scale, Math.min(1, progress * 5));
+                context.restore();
+                return;
+            }
+
+            const age = time - launchTime;
+            if (age >= lastBurstTime) {
+                const progress = (age - lastBurstTime) / emberDuration;
+                if (progress >= 1) return;
+                const drop = Math.min(height * .025, 20) * progress * progress;
+                const fade = progress * progress * (3 - 2 * progress);
+                drawFrame(frames.at(-1), x, y + drop, scale, emberOpacity * (1 - fade));
+                return;
+            }
+            const next = burstTimes.findIndex(point => point > age);
+            const previous = next - 1;
+            const progress = (age - burstTimes[previous]) / (burstTimes[next] - burstTimes[previous]);
+            const blend = progress * progress * (3 - 2 * progress);
+            // Match both source images to the same expanding radius between frames.
+            const radius = burstRadii[previous] + (burstRadii[next] - burstRadii[previous]) * progress;
+            const fade = Math.max(0, (age - .8) / (lastBurstTime - .8));
+            const opacity = 1 - (1 - emberOpacity) * fade * fade * (3 - 2 * fade);
+            drawFrame(frames[previous], x, y, scale * radius / burstRadii[previous], opacity * (1 - blend));
+            drawFrame(frames[next], x, y, scale * radius / burstRadii[next], opacity * blend);
+        });
+        request = requestAnimationFrame(draw);
+    }
+
+    function update() {
+        if (active && !reducedMotion.matches) {
+            if (!sprite.src) sprite.src = 'assets/firework-frames.jpg';
+            if (sprite.naturalWidth && !request) request = requestAnimationFrame(draw);
+        } else if (request) {
+            cancelAnimationFrame(request);
+            request = 0;
+            start = undefined;
+        }
+    }
+
+    if (!context) return;
+    sprite.addEventListener('load', update);
+    reducedMotion.addEventListener('change', update);
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(([entry]) => {
+            active = entry.isIntersecting;
+            update();
+        });
+        observer.observe(canvas.parentElement);
+    } else {
+        active = true;
+        update();
+    }
+}
+
 function scrollVerticallyTo(element, center = false) {
     const bounds = element.getBoundingClientRect();
     const offset = center ? Math.max(0, (window.innerHeight - bounds.height) / 2) : 0;
@@ -339,42 +494,42 @@ function setUpOutfitDeck() {
 function setUpGuestForm() {
     const binding = document.getElementById('guest-book-binding');
     const cover = document.getElementById('guest-book-cover');
-    const pages = document.getElementById('guest-book-pages');
     const title = document.getElementById('rsvp-title');
     const form = document.getElementById('guest-form');
-    const reply = document.getElementById('reply');
-    const output = document.getElementById('reply-text');
-    const telegram = document.getElementById('telegram-link');
+    const kitchen = document.getElementById('kitchen-options');
     const name = document.getElementById('guest-name');
+    const nameError = document.getElementById('guest-name-error');
+    const visit = form.querySelector('input[name="visit"]');
+    const visitError = document.getElementById('guest-visit-error');
 
-    form.hidden = false;
-    pages.inert = true;
-    pages.classList.add('is-covered');
+    kitchen.hidden = false;
     binding.hidden = false;
+    form.noValidate = true;
 
     cover.addEventListener('click', async () => {
         cover.setAttribute('aria-expanded', 'true');
         binding.classList.add('is-opening');
+        scrollVerticallyTo(binding, true);
         const opening = binding.getAnimations({ subtree: true });
         await Promise.allSettled(opening.map(animation => animation.finished));
 
-        const restoreFocus = document.activeElement === cover;
-        pages.classList.replace('is-covered', 'is-revealed');
-        binding.classList.add('is-finishing');
-        const reveal = [...pages.getAnimations({ subtree: true }), ...binding.getAnimations()];
-        scrollVerticallyTo(pages, true);
-        await Promise.allSettled(reveal.map(animation => animation.finished));
-
-        binding.hidden = true;
-        pages.inert = false;
-        if (restoreFocus && document.activeElement === document.body) {
-            title.focus({ preventScroll: true });
-        }
+        binding.classList.add('is-open');
+        form.inert = false;
+        if (document.activeElement === cover) title.focus({ preventScroll: true });
+        cover.inert = true;
     }, { once: true });
 
-    form.addEventListener('input', () => {
-        name.setCustomValidity('');
-        reply.hidden = true;
+    name.addEventListener('input', () => {
+        if (name.value.trim()) {
+            nameError.hidden = true;
+            name.removeAttribute('aria-invalid');
+        }
+    });
+    form.addEventListener('change', (event) => {
+        if (event.target.name === 'visit') {
+            visitError.hidden = true;
+            visit.removeAttribute('aria-invalid');
+        }
     });
 
     form.addEventListener('submit', (event) => {
@@ -382,16 +537,21 @@ function setUpGuestForm() {
         const fields = new FormData(form);
         const guest = fields.get('name').trim();
 
-        if (!guest) {
-            name.setCustomValidity('Введите имя и фамилию.');
-            name.reportValidity();
+        const attendance = fields.get('visit');
+        const invalidField = !guest ? name : !attendance ? visit : null;
+        const hint = !guest ? nameError : visitError;
+
+        if (invalidField) {
+            hint.hidden = false;
+            invalidField.setAttribute('aria-invalid', 'true');
+            invalidField.focus();
             return;
         }
 
         const message = [
             'Ответ на приглашение Марии и Василия',
             'Имя: ' + guest,
-            'Присутствие: ' + fields.get('visit'),
+            'Присутствие: ' + attendance,
             'Ограничения по питанию: ' + (fields.get('allergy').trim() || 'Не указаны'),
             'Напитки: ' + (fields.getAll('drink').join(', ') || 'Не указаны'),
             'Горячее: ' + (fields.getAll('hotDish').join(', ') || 'Не указано')
@@ -400,15 +560,13 @@ function setUpGuestForm() {
         url.searchParams.set('url', 'https://wedding-vasya-masya.ru/');
         url.searchParams.set('text', message);
 
-        output.value = message;
-        telegram.href = url.href;
-        reply.hidden = false;
-        output.focus();
+        window.open(url.href, '_blank', 'noopener');
     });
 }
 
 setUpBackgroundMusic();
 showWelcome();
+setUpFireworks();
 setUpDoor();
 setUpScheduleTrail();
 setUpOutfitDeck();

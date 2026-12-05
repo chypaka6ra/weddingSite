@@ -19,18 +19,18 @@
   <main>
     <header class="hero">
       <img class="hero-scene" src="assets/shire-at-dusk-clear-sky.jpg" alt="" width="1536" height="1024" fetchpriority="high">
+      <canvas class="hero-fireworks" id="hero-fireworks" aria-hidden="true"></canvas>
+      <div class="hero-foreground" aria-hidden="true">
+        <img class="hero-scene-aligned" src="assets/shire-at-dusk-clear-sky.jpg" alt="" width="1536" height="1024">
+      </div>
       <div class="hero-effects" aria-hidden="true">
-        <div class="hero-effects-scene">
+        <div class="hero-scene-aligned">
           <div class="hero-chimney-smoke">
             <span style="--delay: 0s"></span>
             <span style="--delay: -2.5s"></span>
             <span style="--delay: -5s"></span>
             <span style="--delay: -7.5s"></span>
           </div>
-          <span class="hero-firework" style="--x: 25.7%; --y: 9.3%; --size: 13%; --delay: 0s; --spark: #ff414c"></span>
-          <span class="hero-firework" style="--x: 19.8%; --y: 14.8%; --size: 10%; --delay: 1.2s; --spark: #6aff69"></span>
-          <span class="hero-firework" style="--x: 12.5%; --y: 19%; --size: 11%; --delay: 2.4s; --spark: #ffdc39"></span>
-          <span class="hero-firework" style="--x: 31%; --y: 16%; --size: 12%; --delay: 3.6s; --spark: #cf69ff"></span>
           <span class="hero-lantern" style="--x: 73.7%; --y: 18.5%; --size: 4.7%; --delay: -.7s"></span>
           <span class="hero-lantern" style="--x: 83.3%; --y: 27.1%; --size: 3.6%; --delay: -2.2s"></span>
           <span class="hero-lantern" style="--x: 92.5%; --y: 34.2%; --size: 3%; --delay: -1.4s"></span>
@@ -72,8 +72,6 @@
               <span style="--x: 63%; --y: 75%"></span>
               <span style="--x: 79%; --y: 69%"></span>
             </span>
-            <span class="door-hinge" aria-hidden="true"></span>
-            <span class="door-hinge door-hinge-lower" aria-hidden="true"></span>
             <span class="door-knob" aria-hidden="true"></span>
           </button>
         </div>
@@ -107,10 +105,8 @@
             <p>Приглашаем вас разделить с нами этот день. Соберёмся за одним столом, поднимем бокалы и проведём вечер в кругу самых близких.</p>
             <div class="date-card">
               <p>Наш свадебный день</p>
-              <img src="assets/static/wedding_date_heart/Group_49.svg" alt="" width="238" height="45">
               <time datetime="2027-08-14">14.08.2027</time>
             </div>
-            <a class="button" href="#rsvp">Ответить на приглашение</a>
           </div>
         </div>
       </section>
@@ -125,20 +121,21 @@
               <span class="route-pin" aria-hidden="true"></span>
             </a>
           </div>
-          <figcaption>Весь праздник пройдёт в «Дачных историях», рядом с деревней Соколово-Хомьяново.</figcaption>
         </figure>
       </section>
 
-      <section class="section wrap" aria-labelledby="schedule-title">
-        <h2 id="schedule-title">Программа вечера</h2>
-        <div class="schedule-route">
-          <div class="schedule-trail" id="schedule-trail" aria-hidden="true"></div>
-          <ol class="schedule">
-            <li><time datetime="15:00">15:00</time><span>Сбор гостей</span></li>
-            <li><time datetime="16:00">16:00</time><span>Торжественная церемония</span></li>
-            <li><time datetime="17:00">17:00</time><span>Начало банкета</span></li>
-            <li><time datetime="23:50">23:50</time><span>Окончание вечера</span></li>
-          </ol>
+      <section class="section schedule-section" aria-labelledby="schedule-title">
+        <div class="schedule-parchment wrap">
+          <h2 id="schedule-title">Программа вечера</h2>
+          <div class="schedule-route">
+            <div class="schedule-trail" id="schedule-trail" aria-hidden="true"></div>
+            <ol class="schedule">
+              <li><time datetime="15:00">15:00</time><span>Сбор гостей</span></li>
+              <li><time datetime="16:00">16:00</time><span>Торжественная церемония</span></li>
+              <li><time datetime="17:00">17:00</time><span>Начало банкета</span></li>
+              <li><time datetime="23:50">23:50</time><span>Окончание вечера</span></li>
+            </ol>
+          </div>
         </div>
       </section>
 
@@ -149,22 +146,24 @@
             <h3>Карточки для вдохновения</h3>
             <p>Будем рады нарядам в палитре торжества.</p>
             <ul class="outfit-deck" id="outfit-deck" aria-label="Примеры нарядов">
-              <li><img src="photos/dress-code/references/outfit-01.jpg" alt="Охристый жилет поверх светлой рубахи" loading="lazy" decoding="async"></li>
+              <li><img src="photos/dress-code/references/outfit-01.jpg" alt="Светлый льняной жилет и рубаха" loading="lazy" decoding="async"></li>
               <li><img src="photos/dress-code/references/outfit-02.jpg" alt="Красный корсаж и длинная тёмная юбка, вид спереди и сзади" loading="lazy" decoding="async"></li>
               <li><img src="photos/dress-code/references/outfit-03.jpg" alt="Бордовый корсаж, светлая блуза и фартук поверх юбки" loading="lazy" decoding="async"></li>
-              <li><img src="photos/dress-code/references/outfit-04.jpg" alt="Узорчатый рыжевато-золотой жилет со светлой рубахой" loading="lazy" decoding="async"></li>
+              <li><img src="photos/dress-code/references/outfit-04.jpg" alt="Коричневый жилет, клетчатая рубаха и зелёные бриджи" loading="lazy" decoding="async"></li>
               <li><img src="photos/dress-code/references/outfit-05.jpg" alt="Тёмно-коричневый жилет поверх свободной светлой рубахи" loading="lazy" decoding="async"></li>
               <li><img src="photos/dress-code/references/outfit-06.jpg" alt="Зелёный корсаж на шнуровке и узорчатая юбка" loading="lazy" decoding="async"></li>
               <li><img src="photos/dress-code/references/outfit-07.jpg" alt="Синий корсаж со светло-сиреневыми рукавами" loading="lazy" decoding="async"></li>
-              <li><img src="photos/dress-code/references/outfit-08.jpg" alt="Светлая рубаха с закатанными рукавами и полосатый жилет" loading="lazy" decoding="async"></li>
-              <li><img src="photos/dress-code/references/outfit-09.jpg" alt="Два дорожных наряда с тёмными плащами и жилетами" loading="lazy" decoding="async"></li>
+              <li><img src="photos/dress-code/references/outfit-08.jpg" alt="Полосатый жилет поверх светлой рубахи с закатанными рукавами" loading="lazy" decoding="async"></li>
+              <li><img src="photos/dress-code/references/outfit-09.jpg" alt="Кремовая рубаха на шнуровке и оливковые бриджи" loading="lazy" decoding="async"></li>
               <li class="outfit-group"><img src="photos/dress-code/references/outfit-10.jpg" alt="Группа в пастельных юбках, блузах и корсажах на лесной поляне" loading="lazy" decoding="async"></li>
-              <li><img src="photos/dress-code/references/outfit-11.jpg" alt="Три мужских образа с жилетами охристого, коричневого и кремового оттенков" loading="lazy" decoding="async"></li>
-              <li><img src="photos/dress-code/references/outfit-12.jpg" alt="Два женских образа с зелёными юбками и корсажами" loading="lazy" decoding="async"></li>
-              <li><img src="photos/dress-code/references/outfit-13.jpg" alt="Оливковый жилет со светлой рубахой" loading="lazy" decoding="async"></li>
+              <li><img src="photos/dress-code/references/outfit-11.jpg" alt="Коричневый жилет и бриджи со светлой рубахой на манекене" loading="lazy" decoding="async"></li>
+              <li><img src="photos/dress-code/references/outfit-12.jpg" alt="Женские образы с зелёными юбками и корсажами" loading="lazy" decoding="async"></li>
+              <li><img src="photos/dress-code/references/outfit-13.jpg" alt="Бордовый пиджак, зелёный жилет и коричневые бриджи" loading="lazy" decoding="async"></li>
               <li><img src="photos/dress-code/references/outfit-14.jpg" alt="Серые рубахи и тёмные бриджи" loading="lazy" decoding="async"></li>
-              <li><img src="photos/dress-code/references/outfit-15.jpg" alt="Жёлтый жилет, кремовая рубаха и коричневые бриджи" loading="lazy" decoding="async"></li>
-              <li><img src="photos/dress-code/references/outfit-16.jpg" alt="Бордовый жилет, рубаха и укороченные тёмные штаны" loading="lazy" decoding="async"></li>
+              <li><img src="photos/dress-code/references/outfit-15.jpg" alt="Тёмно-зелёный жилет и светлая рубаха" loading="lazy" decoding="async"></li>
+              <li><img src="photos/dress-code/references/outfit-16.jpg" alt="Узорчатый золотистый жилет и кремовая рубаха" loading="lazy" decoding="async"></li>
+              <li><img src="photos/dress-code/references/outfit-17.jpg" alt="Охристый жилет поверх кремовой рубахи" loading="lazy" decoding="async"></li>
+              <li><img src="photos/dress-code/references/outfit-18.jpg" alt="Бордовый пиджак и коричневый жилет поверх светлой рубахи" loading="lazy" decoding="async"></li>
             </ul>
             <dialog class="outfit-preview" id="outfit-preview" aria-label="Фото наряда">
               <button type="button" class="outfit-card-button" id="close-outfit-preview" aria-label="Закрыть фото">
@@ -202,19 +201,52 @@
         </div>
       </section>
 
+      <section class="kitchen" aria-labelledby="kitchen-title">
+        <div class="kitchen-menu wrap">
+          <h2 id="kitchen-title">Кухня</h2>
+          <p>Выберите горячее и напитки. Мы добавим ваши пожелания к ответу из Алой книги.</p>
+          <div class="kitchen-options" id="kitchen-options" hidden>
+            <div class="kitchen-choices">
+              <fieldset>
+                <legend>Горячее</legend>
+                <label><input type="checkbox" name="hotDish" value="Птица (утка)" form="guest-form"> Птица (утка)</label>
+                <label><input type="checkbox" name="hotDish" value="Рыба" form="guest-form"> Рыба</label>
+                <label><input type="checkbox" name="hotDish" value="Мясо" form="guest-form"> Мясо</label>
+              </fieldset>
+              <fieldset>
+                <legend>Напитки</legend>
+                <label><input type="checkbox" name="drink" value="Шампанское" form="guest-form"> Шампанское</label>
+                <label><input type="checkbox" name="drink" value="Красное вино" form="guest-form"> Красное вино</label>
+                <label><input type="checkbox" name="drink" value="Белое вино" form="guest-form"> Белое вино</label>
+                <label><input type="checkbox" name="drink" value="Коньяк" form="guest-form"> Коньяк</label>
+                <label><input type="checkbox" name="drink" value="Безалкогольные напитки" form="guest-form"> Безалкогольные напитки</label>
+              </fieldset>
+            </div>
+            <label for="allergy">Аллергии или ограничения по питанию</label>
+            <textarea id="allergy" name="allergy" maxlength="400" rows="2" form="guest-form"></textarea>
+            <a class="button" href="#rsvp">К Алой книге</a>
+          </div>
+        </div>
+      </section>
+
       <section class="rsvp" id="rsvp" aria-label="Анкета гостя">
         <div class="guest-book">
           <div class="guest-book-binding" id="guest-book-binding" hidden>
             <div class="guest-book-underleaf guest-book-print" aria-hidden="true">
-              <strong>Гостевая книга</strong>
-              <p>Пусть этот день начнётся с дороги, по которой приятно идти. По пути можно вспомнить, как мы впервые встретились, как короткий разговор превратился в долгую дружбу и сколько замечательных людей оказалось рядом. Скоро мы соберёмся вместе, и знакомые голоса снова наполнят дом.</p>
-              <p>У порога мы оставим все дела, за столом найдём место для каждого, а за окнами будет теплеть августовский вечер. Как хорошо, что можно разделить его с теми, кто умеет смеяться от души, рассказывать истории и слушать их до конца.</p>
-              <p>Перелистните страницу. Здесь мы оставили место для вашего ответа и будем очень рады его получить.</p>
+              <div class="guest-book-underleaf-ink">
+                <strong>Дорогие гости</strong>
+                <p>Здесь мы собрали несколько воспоминаний и оставили место для вашего ответа.</p>
+                <p>Будем рады встретиться за одним столом и услышать истории, которыми давно хотелось поделиться.</p>
+              </div>
             </div>
-            <button type="button" class="guest-book-cover" id="guest-book-cover" aria-controls="guest-book-pages" aria-expanded="false">
-              <span>
+            <button type="button" class="guest-book-cover" id="guest-book-cover" aria-controls="guest-form" aria-expanded="false">
+              <span class="guest-book-cover-label">
                 <strong>Анкета гостя</strong>
                 <span>Открыть книгу</span>
+              </span>
+              <span class="guest-book-cover-inner guest-book-print" aria-hidden="true">
+                <strong>Мария и Василий</strong>
+                <span>Спасибо, что вы рядом. Пусть в этой книге останется память о нашей встрече.</span>
               </span>
             </button>
             <div class="guest-book-leaf" style="--leaf-delay: .77s" aria-hidden="true">
@@ -231,7 +263,7 @@
                 <p>Поэтому в августовский день мы будем ждать вас в гости. Приходите с историями, с хорошим настроением и с готовностью провести вечер вместе. А обо всём остальном мы постараемся позаботиться сами.</p>
               </div>
             </div>
-            <div class="guest-book-leaf" style="--leaf-delay: 1.11s" aria-hidden="true">
+            <div class="guest-book-leaf" style="--leaf-delay: 1.144s" aria-hidden="true">
               <div class="guest-book-print">
                 <strong>Приглашение на свадьбу</strong>
                 <p>Четырнадцатого августа мы скажем друг другу важные слова и хотим, чтобы вы были рядом. Пусть в этом дне останется время и для торжественной минуты, и для обычных разговоров, которые так редко удаётся продолжить без спешки.</p>
@@ -242,14 +274,14 @@
                 <strong>За одним столом</strong>
                 <p>Мы любим те вечера, когда никто не смотрит на часы. На стол приносят ещё одну тарелку, разговор расходится в разные стороны, а потом все вдруг замолкают, чтобы послушать историю, которую кто-то давно собирался рассказать.</p>
                 <p>Таким мы и представляем наш праздник. В начале вечера поднимем бокалы, а дальше пусть каждый найдёт своё место: рядом с теми, кого давно не видел, или с теми, с кем только познакомился. Будет время для музыки, фотографий и неспешных разговоров.</p>
-                <p>Если у вас есть пожелания к ужину, напишите о них на следующих страницах. Мы хотим, чтобы за нашим столом всем было спокойно, вкусно и по-домашнему.</p>
+              <p>Если у вас есть пожелания к ужину, укажите их в разделе «Кухня». Мы хотим, чтобы за нашим столом всем было спокойно, вкусно и по-домашнему.</p>
               </div>
             </div>
-            <div class="guest-book-leaf" style="--leaf-delay: 1.45s" aria-hidden="true">
+            <div class="guest-book-leaf" style="--leaf-delay: 1.518s" aria-hidden="true">
               <div class="guest-book-print">
                 <strong>Дорогие гости</strong>
                 <p>В старых книгах самые важные строки порой написаны на полях. Там отмечают день встречи, имя человека или короткое обещание вернуться. Нам захотелось собрать ваши ответы здесь, на страницах одной книги, чтобы подготовиться к встрече и ничего не забыть.</p>
-                <p>Расскажите, получится ли у вас приехать. Если уверенности пока нет, можно сообщить об этом сейчас и уточнить планы позже. Укажите, что вам хотелось бы попробовать за ужином, и напишите об ограничениях, которые нам стоит учесть.</p>
+              <p>Расскажите, получится ли у вас приехать. Если уверенности пока нет, можно сообщить об этом сейчас и уточнить планы позже. Если вы отметили пожелания в разделе «Кухня», мы добавим их к вашему ответу.</p>
                 <p>Когда всё будет заполнено, книга поможет собрать ответы в одно сообщение. Его можно будет отправить нам в Telegram. Мы прочитаем ваше письмо и будем ждать встречи.</p>
               </div>
               <div class="guest-book-print">
@@ -259,53 +291,53 @@
                 <p>А теперь оставим место для вашего ответа. Заполните анкету на следующем развороте. Спасибо, что прочитали эти страницы и что готовитесь разделить этот день с нами.</p>
               </div>
             </div>
-          </div>
-          <div class="guest-book-pages" id="guest-book-pages">
-            <form id="guest-form" hidden>
-              <div class="guest-book-page">
-                <h2 id="rsvp-title" tabindex="-1">Анкета гостя</h2>
-                <p>Сообщите, сможете ли вы быть с нами. После заполнения выберите чат с Марией или Василием в Telegram и отправьте ответ.</p>
-                <label for="guest-name">Имя и фамилия</label>
-                <input id="guest-name" name="name" autocomplete="name" required maxlength="120">
-                <fieldset>
-                  <legend>Сможете прийти?</legend>
-                  <label><input type="radio" name="visit" value="Смогу прийти" required> Смогу прийти</label>
-                  <label><input type="radio" name="visit" value="Не смогу прийти"> Не смогу прийти</label>
-                  <label><input type="radio" name="visit" value="Сообщу позже"> Сообщу позже</label>
-                </fieldset>
-                <label for="allergy">Аллергии или ограничения по питанию</label>
-                <input id="allergy" name="allergy" maxlength="400">
+            <div class="guest-book-leaf guest-book-leaf-illustrated" style="--leaf-delay: 1.892s" aria-hidden="true">
+              <div class="guest-book-print">
+                <strong>Гостевая книга</strong>
+                <p>Пусть этот день начнётся с дороги, по которой приятно идти. По пути можно вспомнить, как мы впервые встретились, как короткий разговор превратился в долгую дружбу и сколько замечательных людей оказалось рядом. Скоро мы соберёмся вместе, и знакомые голоса снова наполнят дом.</p>
+                <p>У порога мы оставим все дела, за столом найдём место для каждого, а за окнами будет теплеть августовский вечер. Как хорошо, что можно разделить его с теми, кто умеет смеяться от души, рассказывать истории и слушать их до конца.</p>
+                <p>Дальше мы оставили место для вашего ответа и будем очень рады его получить.</p>
               </div>
-              <div class="guest-book-page">
-                <fieldset>
-                  <legend>Предпочтения по напиткам</legend>
-                  <label><input type="checkbox" name="drink" value="Шампанское"> Шампанское</label>
-                  <label><input type="checkbox" name="drink" value="Красное вино"> Красное вино</label>
-                  <label><input type="checkbox" name="drink" value="Белое вино"> Белое вино</label>
-                  <label><input type="checkbox" name="drink" value="Коньяк"> Коньяк</label>
-                  <label><input type="checkbox" name="drink" value="Безалкогольные напитки"> Безалкогольные напитки</label>
-                </fieldset>
-                <fieldset>
-                  <legend>Предпочтения по горячему</legend>
-                  <label><input type="checkbox" name="hotDish" value="Птица (утка)"> Птица (утка)</label>
-                  <label><input type="checkbox" name="hotDish" value="Рыба"> Рыба</label>
-                  <label><input type="checkbox" name="hotDish" value="Мясо"> Мясо</label>
-                </fieldset>
-                <button class="button" type="submit">Подготовить ответ</button>
-                <div class="reply" id="reply" hidden>
-                  <label for="reply-text">Готовый ответ</label>
-                  <textarea id="reply-text" rows="6" readonly></textarea>
-                  <a class="button" id="telegram-link" target="_blank" rel="noopener">Открыть Telegram</a>
+              <div class="guest-book-print guest-book-illustration">
+                <img src="assets/bilbo-book-sketch.png" alt="" decoding="async">
+              </div>
+            </div>
+            <div class="guest-book-leaf guest-book-leaf-final">
+              <div class="guest-book-print" aria-hidden="true">
+                <p>Бла блабла, бла бла бла. Бла бла бла бла, бла бла, блаблабла! Бла бла, бла бла блабла бла, бла бла бла. Бла бла бла бла бла, бла бла. Бла бла бла.</p>
+                <p>Блабла! Бла бла бла бла, бла бла бла, бла блаблабла. Бла бла бла бла бла. Бла бла, бла блабла бла бла, бла бла бла бла. Бла бла бла, бла бла бла.</p>
+                <p>Бла бла блаблабла, бла бла бла. Бла бла, бла бла бла бла. Блабла бла, бла бла бла бла, бла бла бла! Бла бла бла бла бла. Бла бла бла, блабла бла.</p>
+                <p>Бла бла бла, блабла бла бла. Бла бла бла бла бла, бла бла, бла бла бла. Бла блаблабла. Бла бла бла бла, бла бла бла, бла бла блабла. Бла бла!</p>
+                <p>Бла бла, бла блабла. Бла бла бла бла бла, бла бла бла бла. Бла бла бла, блаблабла, бла бла. Бла бла блабла бла, бла бла бла. Бла бла бла!</p>
+              </div>
+              <form id="guest-form" inert>
+                <div class="guest-book-page">
+                  <h2 id="rsvp-title" tabindex="-1">Анкета гостя</h2>
+                  <p>Сообщите, сможете ли вы быть с нами.</p>
+                  <label for="guest-name">Имя и фамилия</label>
+                  <div class="guest-book-field">
+                    <input id="guest-name" name="name" autocomplete="name" required maxlength="120" aria-describedby="guest-name-error">
+                    <p class="guest-book-hint" id="guest-name-error" hidden>Заполните это поле</p>
+                  </div>
+                  <fieldset class="guest-book-field" aria-describedby="guest-visit-error">
+                    <legend>Сможете прийти?</legend>
+                    <label><input type="radio" name="visit" value="Смогу" required> Смогу</label>
+                    <label><input type="radio" name="visit" value="Не смогу :с"> Не смогу :с</label>
+                    <label><input type="radio" name="visit" value="Сообщу позже"> Сообщу позже</label>
+                    <p class="guest-book-hint" id="guest-visit-error" hidden>Выберите один из вариантов</p>
+                  </fieldset>
+                  <button class="button" type="submit">Подготовить ответ</button>
                 </div>
-              </div>
-            </form>
-            <noscript><p>Чтобы ответить, напишите Марии или Василию в Telegram.</p></noscript>
+              </form>
+            </div>
           </div>
+          <noscript><p>Чтобы ответить, напишите Марии или Василию в Telegram.</p></noscript>
         </div>
       </section>
-      <section class="section wrap gifts" aria-labelledby="gifts-title">
+      <section class="section gifts" aria-labelledby="gifts-title">
         <h2 id="gifts-title">Подарки</h2>
-        <p>Ваше присутствие и улыбки уже подарок. Сразу после свадьбы мы уедем в Петербург, поэтому вместо букета будем рады цветочному сертификату.</p>
+        <p>Ваше присутствие и улыбки уже подарок. Вместо букета цветов мы будем рады цветочному сертификату или бутылочке шампанского.</p>
+        <img class="gifts-scene" src="assets/shire-gifts-sideboard-v2.png" alt="" width="1672" height="941" loading="lazy" decoding="async">
       </section>
       <footer class="footer"><p>С любовью,<br><span>Мария и Василий</span></p></footer>
     </div>
