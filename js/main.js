@@ -7,7 +7,7 @@ function setUpFireworks() {
     const context = canvas.getContext('2d');
     const scene = canvas.parentElement.querySelector('.hero-foreground img');
     const sprite = new Image();
-    // Source rectangle followed by the burst center in the original sheet.
+    // Source rectangle followed by the burst center on the original JPG grid, preserved in the transparent PNG.
     const launch = [185, 555, 330, 470, 365, 605];
     const frames = [
         [625, 550, 170, 150, 715, 628],
@@ -22,10 +22,10 @@ function setUpFireworks() {
         [35, 1115, 1180, 1200, 635, 1740]
     ];
     const bursts = [
-        { launch: [.12, .43], target: [.23, .15] },
-        { launch: [.17, .45], target: [.29, .10] },
-        { launch: [.085, .42], target: [.13, .22] },
-        { launch: [.21, .46], target: [.34, .18] }
+        { launch: [0.3410, .36], target: [0.4323, .15] },
+        { launch: [0.4193, .34], target: [0.6933, .10] },
+        { launch: [0.1974, .32], target: [0.2757, .21] },
+        { launch: [0.4845, .36], target: [0.8760, .19] }
     ];
     const hues = [0, 86, 34, 278];
     const burstTimes = [0, .06, .125, .20, .30, .45, .68, 1, 1.3, 1.64];
@@ -39,37 +39,16 @@ function setUpFireworks() {
     let request = 0;
     let start;
     let layout;
-    let keyedSprite;
-
-    function prepareSprite() {
-        const matte = document.createElement('canvas');
-        matte.width = sprite.naturalWidth;
-        matte.height = sprite.naturalHeight;
-        const matteContext = matte.getContext('2d', { willReadFrequently: true });
-        matteContext.drawImage(sprite, 0, 0);
-        const pixels = matteContext.getImageData(0, 0, matte.width, matte.height);
-        const data = pixels.data;
-        for (let i = 0; i < data.length; i += 4) {
-            const light = Math.max(data[i], data[i + 1], data[i + 2]);
-            const alpha = Math.max(0, Math.min(1, (light - 24) / 36));
-            data[i + 3] = Math.round(data[i + 3] * alpha);
-        }
-        matteContext.putImageData(pixels, 0, 0);
-        keyedSprite = matte;
-        update();
-    }
 
     function measurePaths(width, height) {
         const canvasBox = canvas.getBoundingClientRect();
         const imageBox = scene.getBoundingClientRect();
         const imageX = imageBox.left - canvasBox.left;
         const imageY = imageBox.top - canvasBox.top;
-        const anchorX = imageX + imageBox.width * .105;
-        const horizontalScale = Math.min(1, (width * .48 - anchorX) / (imageBox.width * .235));
         const paths = bursts.map(({ launch: [startX, startY], target: [left, top] }) => {
             const originX = imageX + imageBox.width * startX;
             const originY = imageY + imageBox.height * startY;
-            const x = anchorX + imageBox.width * (left - .105) * horizontalScale;
+            const x = imageX + imageBox.width * left;
             const y = Math.max(height * .095, imageY + imageBox.height * top);
             const dx = x - originX;
             const dy = y - originY;
@@ -82,7 +61,7 @@ function setUpFireworks() {
     function drawFrame(frame, x, y, scale, opacity) {
         const [left, top, width, height, centerX, centerY] = frame;
         context.globalAlpha = opacity;
-        context.drawImage(keyedSprite || sprite, left, top, width, height,
+        context.drawImage(sprite, left, top, width, height,
             x + (left - centerX) * scale, y + (top - centerY) * scale,
             width * scale, height * scale);
     }
@@ -152,9 +131,8 @@ function setUpFireworks() {
 
     function update() {
         if (active && !reducedMotion.matches) {
-            if (!sprite.src) sprite.src = 'assets/firework-frames.jpg';
-            if (sprite.naturalWidth && !keyedSprite) prepareSprite();
-            if (keyedSprite && !request) request = requestAnimationFrame(draw);
+            if (!sprite.src) sprite.src = 'assets/firework-frames.png';
+            if (sprite.naturalWidth && !request) request = requestAnimationFrame(draw);
         } else if (request) {
             cancelAnimationFrame(request);
             request = 0;
@@ -163,7 +141,7 @@ function setUpFireworks() {
     }
 
     if (!context) return;
-    sprite.addEventListener('load', prepareSprite, { once: true });
+    sprite.addEventListener('load', update, { once: true });
     reducedMotion.addEventListener('change', update);
     if ('IntersectionObserver' in window) {
         const observer = new IntersectionObserver(([entry]) => {
@@ -222,7 +200,7 @@ async function setUpAssetPreloading(onFontReady, onProgress) {
                 addBackground(assets, getComputedStyle(element).backgroundImage);
             }
         }
-        if (screen.id === 'hero' && document.getElementById('hero-fireworks')) add(assets, 'assets/firework-frames.jpg');
+        if (screen.id === 'hero' && document.getElementById('hero-fireworks')) add(assets, 'assets/firework-frames.png');
         if (screen.id === 'wardrobe' && document.getElementById('outfit-deck')) add(assets, 'assets/one-ring-card.png');
         groups.push(assets);
     }
@@ -238,6 +216,11 @@ async function setUpAssetPreloading(onFontReady, onProgress) {
     const report = () => onProgress(total ? completed / total : 1);
 
     async function download(url) {
+        if (location.protocol === 'file:') {
+            completed += 1;
+            report();
+            return;
+        }
         try {
             const response = await fetch(url, { credentials: 'same-origin', cache: 'force-cache' });
             if (response.ok) {
@@ -342,18 +325,6 @@ function showWelcome() {
     } else {
         window.addEventListener('orientationchange', captureViewport);
     }
-    let viewportFrame = 0;
-    const refreshViewport = () => {
-        if (viewportFrame) cancelAnimationFrame(viewportFrame);
-        viewportFrame = requestAnimationFrame(() => {
-            viewportFrame = 0;
-            captureViewport();
-        });
-    };
-    window.addEventListener('resize', refreshViewport, { passive: true });
-    window.visualViewport?.addEventListener('resize', refreshViewport, { passive: true });
-    document.addEventListener('focusout', refreshViewport);
-
     welcome.hidden = false;
     seal.hidden = true;
     main.inert = true;
@@ -393,7 +364,7 @@ function setUpOpeningScreens() {
         touchOrigin = { x: touch.clientX, y: touch.clientY };
     }, { passive: true });
     document.addEventListener('touchmove', event => {
-        if (!active || !touchOrigin || event.touches.length !== 1) return;
+        if (!event.cancelable || !active || !touchOrigin || event.touches.length !== 1) return;
         const touch = event.touches[0];
         const dx = touch.clientX - touchOrigin.x;
         const dy = touch.clientY - touchOrigin.y;
@@ -414,8 +385,9 @@ function setUpOpeningScreens() {
         applyLock();
         if (next) {
             history.replaceState(null, '', '#' + next.id);
-            const top = window.scrollY + next.getBoundingClientRect().top;
-            window.scrollTo(0, top);
+            requestAnimationFrame(() => {
+                next.scrollIntoView({ block: 'start', behavior: 'instant' });
+            });
         }
         return true;
     }

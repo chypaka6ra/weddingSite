@@ -20,7 +20,8 @@
   --ink: #32271b;
   --line: #aa8553;
   --gutter: max(clamp(1rem, 5vw, 4rem), env(safe-area-inset-left), env(safe-area-inset-right));
-  --viewport-height: 100dvh;
+  --backdrop-ratio: calc(1320 / 2868);
+  --viewport-height: 100svh;
   --viewport-width: 100vw;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -36,6 +37,8 @@ body { -webkit-user-select: none; user-select: none; }
 [hidden] { display: none !important; }
 body, figure, h1, h2, h3, p { margin: 0; }
 body {
+  max-width: 42rem;
+  margin-inline: auto;
   font-size: clamp(1rem, 0.96rem + 0.24vw, 1.18rem);
   line-height: 1.6;
   overflow-x: clip;
@@ -45,6 +48,8 @@ img { display: block; max-width: 100%; }
 a { color: inherit; }
 button, input, textarea { font: inherit; }
 html {
+  overflow-x: clip;
+  overscroll-behavior-x: none;
   scroll-behavior: auto;
   scroll-snap-type: none;
   scrollbar-width: none;
@@ -54,7 +59,7 @@ html::-webkit-scrollbar { display: none; }
 html.is-opening-screen-locked,
 html.is-preview-open { overflow: hidden; overscroll-behavior: none; scroll-snap-type: none; }
 :where(main > header, main > section, .inside > section, .inside > footer) {
-  min-block-size: var(--viewport-height, 100dvh);
+  min-block-size: var(--viewport-height, 100svh);
 }
 :focus-visible { outline: 3px solid #b07534; outline-offset: 4px; }
 h1, h2, h3 { font-weight: normal; line-height: 1.08; text-wrap: balance; }
@@ -91,7 +96,7 @@ p + p { margin-top: 0.8em; }
 
 .hero {
   --scene-x: 50%;
-  --scene-y: 54%;
+  --scene-y: 50%;
   position: relative;
   isolation: isolate;
   display: grid;
@@ -120,50 +125,30 @@ p + p { margin-top: 0.8em; }
 .hero-effects { z-index: -1; }
 
 .hero-scene-aligned {
-  /* Match the dimensions and crop of the 1536 × 1024 cover image. */
+  /* Match the displayed background. */
   position: absolute;
   left: var(--scene-x);
   top: var(--scene-y);
-  width: max(100cqw, 150cqh);
-  aspect-ratio: 3 / 2;
+  width: max(100cqw, calc(100cqh * var(--backdrop-ratio)));
+  aspect-ratio: var(--backdrop-ratio);
   transform: translate(calc(-1 * var(--scene-x)), calc(-1 * var(--scene-y)));
 }
 .hero-foreground img {
   max-width: none;
   height: auto;
-  /* Follow the silhouette in the source image, before the responsive crop. */
+  /* Trace the roof and the tree line on the portrait background. */
   clip-path: polygon(
-    37% 0, 100% 0, 100% 100%, 0 100%, 0 0, 20% 0, 19.5% 2.4%, 16.3% 3.2%,
-    15.5% 4.7%, 12.7% 4.5%, 10% 6.1%, 8.6% 6%, 6% 7.8%, 4.7% 10.1%,
-    3.2% 12.5%, 3.6% 16.4%, 4.2% 18.2%, 5.7% 20.1%, 5.5% 23.8%,
-    3.7% 25%, 2% 28.1%, 0 27.1%, 0 29.5%, 5.6% 29.1%, 5.7% 28%,
-    7.8% 27.7%, 8.1% 26.5%, 9% 27.1%, 10% 29%, 9.8% 34%,
-    11.5% 34.8%, 11.8% 31%, 14.3% 29.9%, 15.4% 26.3%, 18.1% 24.7%,
-    21.1% 25.4%, 22.5% 28.1%, 24.6% 28.8%, 25.8% 32.7%, 28% 34.1%,
-    27.3% 36.3%, 25% 36.8%, 24.3% 40.1%, 26.4% 42.6%, 28% 42.6%,
-    28.2% 45.9%, 29.9% 47.8%, 30% 51%, 28% 54%, 27.4% 60%, 28% 67%,
-    32% 74%, 42% 83%, 58% 86%, 67% 80%, 68.7% 70%, 71% 67%,
-    73.8% 65%, 75.5% 60.3%, 77.3% 59%, 79% 63%, 81% 61%, 83% 59%,
-    84.9% 60%, 86.8% 56%, 89.2% 54%, 90.3% 51.8%, 92.5% 47.9%,
-    93.1% 43.1%, 91% 44%, 90% 44.5%, 88.8% 43.7%, 89.1% 41%,
-    87.6% 38.9%, 85.9% 40.5%, 83.8% 41.9%, 82.4% 43.6%, 79.9% 43.9%,
-    77% 43.3%, 77.4% 41.6%, 79.3% 41%, 80.4% 39%, 80.2% 36.8%,
-    82.5% 35.6%, 83.7% 33.5%, 83.9% 29.8%, 82.1% 31.3%, 80% 31.8%,
-    78.1% 31.4%, 77.3% 29.4%, 75% 30%, 73.5% 33.9%, 71.8% 31.7%,
-    70% 33%, 67.5% 34.8%, 65.8% 34%, 65% 30.5%, 66.4% 28.5%,
-    68.3% 26.7%, 69.3% 23.3%, 66.3% 22.4%, 64.9% 24.8%, 62.5% 24%,
-    61.2% 23.6%, 60.9% 26.6%, 58.8% 26.4%, 57.8% 24.1%, 54.2% 23.7%,
-    51.5% 23%, 50% 20.7%, 51.2% 18.7%, 54.3% 17.1%, 54% 14.1%,
-    51.6% 14.6%, 49.6% 13.7%, 50.3% 11.2%, 47.7% 10.6%, 44.7% 10%,
-    43.5% 12.4%, 41.8% 11.6%, 39.9% 10.8%, 39.8% 9%, 37% 9.7%,
-    36.7% 7.4%, 38% 5.7%, 36.8% 4.6%, 38.7% 3.3%, 39% 1.8%
+    0 30%, 14.52% 32%, 15.83% 28%, 22.35% 27%, 28.88% 28%, 28.88% 35%,
+    34.10% 35%, 39.32% 30%, 51.06% 28%, 61.50% 25%, 74.55% 27%, 82.38% 30%,
+    88.90% 34%, 83.68% 38%, 83.68% 42%, 90.21% 43%, 95.43% 48%, 128.05% 53%,
+    128.05% 100%, 0 100%
   );
 }
 
 .hero-chimney-smoke {
   position: absolute;
-  left: 8.55%;
-  top: 26.4%;
+  left: 22.35%;
+  top: 27%;
   width: 2.8%;
   aspect-ratio: 1;
   translate: -50% -50%;
@@ -389,7 +374,7 @@ p + p { margin-top: 0.8em; }
   width: max(100%, 150cqh);
   aspect-ratio: 3 / 2;
   transform: translate(-50%, -50%);
-  background: url("../assets/wedding-invitation-hearth-daylight.png") center / cover no-repeat;
+  background: center / cover no-repeat;
 }
 .letter-candles { display: none; }
 @media (prefers-reduced-motion: no-preference) {
@@ -812,7 +797,7 @@ p + p { margin-top: 0.8em; }
   padding-block: clamp(1rem, 3vh, 2rem);
   background:
     radial-gradient(ellipse at center, #24160f20, #24160f70),
-    #482b19 url("../assets/evening-plan-tabletop.png") center / cover no-repeat;
+    #482b19 url("../assets/evening-plan-tabletop-1320x2868.png") center / cover no-repeat;
   color: #fff0d4;
   text-align: center;
 }
@@ -894,7 +879,7 @@ p + p { margin-top: 0.8em; }
   overflow: visible;
   color: #fff0d4;
   text-shadow: 0 1px 3px #21140edd, 0 0 8px #21140caa;
-  background: url("../assets/shire-wardrobe-no-window.png") center / cover no-repeat;
+  background: center / cover no-repeat;
 }
 
 .wardrobe-content {
@@ -1047,17 +1032,14 @@ p + p { margin-top: 0.8em; }
   text-align: center;
 }
 .gifts-scene {
-  --gifts-art: url("../assets/shire-gifts-sideboard-drawers.png");
   --drawer-x: 51.45;
   --drawer-y: 61.15;
   --drawer-width: 22.65;
   --drawer-height: 8.9;
   position: relative;
   z-index: 0;
-  width: min(100%, 74rem, calc(var(--gifts-scene-height, 56vh) * 1672 / 941));
   margin-top: .25rem;
 }
-.gifts-scene-art { position: relative; aspect-ratio: 1672 / 941; }
 .gifts-scene-art picture, .gifts-scene-art picture img { display: block; width: 100%; height: 100%; }
 .gifts-drawer {
   position: absolute;
@@ -1129,56 +1111,51 @@ p + p { margin-top: 0.8em; }
   padding: .25rem var(--gutter) 0;
   background: transparent;
 }
-@media (max-width: 40rem) {
-  .gifts-scene { --gifts-scene-height: 40vh; }
+.gifts {
+  position: relative;
+  isolation: isolate;
+  grid-template-rows: auto auto 1fr auto;
+  align-content: stretch;
+  gap: .75rem;
+  padding-block: max(4rem, calc(env(safe-area-inset-top) + 2.5rem)) max(.6rem, calc(env(safe-area-inset-bottom) + .25rem));
+  background: #2b1c15;
 }
-@media (max-width: 40rem) and (orientation: portrait) {
-  .gifts {
-    position: relative;
-    isolation: isolate;
-    grid-template-rows: auto auto 1fr auto;
-    align-content: stretch;
-    gap: .75rem;
-    padding-block: max(4rem, calc(env(safe-area-inset-top) + 2.5rem)) max(.6rem, calc(env(safe-area-inset-bottom) + .25rem));
-    background: #2b1c15;
-  }
-  .gifts h2, .gifts > p { align-self: start; }
-  .gifts > p { margin-block: 0; }
-  .gifts .footer { align-self: end; pointer-events: none; }
-  .gifts > :not(.gifts-scene) { position: relative; z-index: 1; text-shadow: 0 2px 8px #1a100b, 0 1px 3px #1a100b; }
-  .gifts-scene {
-    --gifts-art: url("../assets/shire-gifts-sideboard-mobile.png");
-    --drawer-x: 53.1;
-    --drawer-y: 75.8;
-    --drawer-width: 43.1;
-    --drawer-height: 6.2;
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    overflow: hidden; overflow: clip;
-    container-type: size;
-    pointer-events: none;
-  }
-  .gifts-scene::after {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, #2b1c15bf, #2b1c154d 35%, #2b1c1538 66%, #2b1c15c7);
-    content: "";
-    pointer-events: none;
-  }
-  .gifts-scene-art {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: max(100cqw, calc(100cqh * 941 / 1672));
-    aspect-ratio: 941 / 1672;
-    translate: -50% -50%;
-  }
+.gifts h2, .gifts > p { align-self: start; }
+.gifts > p { margin-block: 0; }
+.gifts .footer { align-self: end; pointer-events: none; }
+.gifts > :not(.gifts-scene) { position: relative; z-index: 1; text-shadow: 0 2px 8px #1a100b, 0 1px 3px #1a100b; }
+.gifts-scene {
+  --gifts-art: url("../assets/shire-gifts-sideboard-colorgrade-1320x2868.png");
+  --drawer-x: 52.3;
+  --drawer-y: 81.2;
+  --drawer-width: 43.5;
+  --drawer-height: 5.9;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden; overflow: clip;
+  container-type: size;
+  pointer-events: none;
+}
+.gifts-scene::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #2b1c15bf, #2b1c154d 35%, #2b1c1538 66%, #2b1c15c7);
+  content: "";
+  pointer-events: none;
+}
+.gifts-scene-art {
+  position: absolute;
+  top: 50%;
+  right: min(0px, calc((100cqw - 100cqh * var(--backdrop-ratio)) * .03));
+  width: max(100cqw, calc(100cqh * var(--backdrop-ratio)));
+  aspect-ratio: var(--backdrop-ratio);
+  translate: 0 -50%;
 }
 
-@media (max-width: 40rem) and (max-height: 34rem) and (orientation: portrait) {
+@media (max-height: 34rem) {
   .gifts:has(.gifts-drawer[aria-expanded="true"]) .footer {
     justify-self: start;
     width: 50%;
@@ -1199,9 +1176,7 @@ p + p { margin-top: 0.8em; }
   container-type: size;
   background: #4b372a;
 }
-@media (max-width: 42rem) and (orientation: portrait) {
-  .kitchen-scene { width: 100%; }
-}
+.kitchen-scene { width: 100%; }
 .kitchen-scene > img { display: block; width: 100%; height: 100%; object-fit: fill; }
 .kitchen-menu-sign {
   position: absolute;
@@ -1397,7 +1372,7 @@ p + p { margin-top: 0.8em; }
   overflow: hidden;
   container-type: size;
   background: linear-gradient(180deg, #26161050, transparent 22% 70%, #422619),
-    #422619 url("../assets/shire-writing-desk-quill-shadows.png") center top / cover no-repeat;
+    #422619;
 }
 
 .rsvp-candles {
@@ -1679,234 +1654,233 @@ p + p { margin-top: 0.8em; }
 #welcome-count { font-variant-numeric: tabular-nums; }
 html.is-loading { overflow: hidden; }
 
-@media (max-width: 42rem) {
-  .hero,
-  .doorstep,
-  .letter-room {
-    width: min(100%, var(--viewport-width, 100vw));
-    height: var(--viewport-height, 100dvh);
-    min-height: var(--viewport-height, 100dvh);
-    max-height: var(--viewport-height, 100dvh);
-    overflow: hidden; overflow: clip;
-    margin-inline: auto;
-  }
-  .letter-room { overflow: hidden; overflow: clip; }
-  .letter-backdrop {
-    width: max(100%, calc(100cqh * 2 / 3));
-    aspect-ratio: 2 / 3;
-    background-image: url("../assets/wedding-invitation-hearth-mobile.png");
-  }
-  .letter-candles > span {
-    top: var(--mobile-y);
-    left: var(--mobile-x);
-    width: .5%;
-    height: .94%;
-  }
-  .couple-frame {
-    top: 37.5%;
-    width: min(36cqw, 18cqh);
-  }
-  .letter-copy { transition: translate .65s ease; }
-  .invitation-envelope.is-read .letter-copy { translate: -50% min(12cqh, 7rem); }
-  .fireplace-effects {
-    top: 60%;
-    left: 44.5%;
-    width: 11%;
-    height: 8%;
-  }
-  .hero { --scene-x: 7%; --scene-y: 50%; height: var(--viewport-height, 100dvh); }
-  .hero h1 span { display: block; }
-  .hero h1 { line-height: 1; }
-  .hero .eyebrow { font-size: clamp(.85rem, 3.65vw, 1.05rem); }
-  .hero-note { max-width: 27ch; font-size: 1rem; }
-  .doorstep {
-    grid-template-columns: minmax(0, 1fr);
-    position: relative;
-    isolation: isolate;
-    align-content: stretch;
-    gap: 0;
-    overflow: hidden; overflow: clip;
-    height: var(--viewport-height, 100dvh);
-    min-height: var(--viewport-height, 100dvh);
-    padding-block: 0;
-    background: #17271d;
-  }
-  .doorstep-copy {
-    position: absolute;
-    z-index: 2;
-    inset: clamp(.65rem, 2svh, 1rem) var(--gutter) auto;
-    width: auto;
-    max-width: 27rem;
-    margin-inline: auto;
-    text-shadow: 0 1px 5px #0e1a12, 0 0 10px #0e1a12;
-  }
-  .doorstep h2 { font-size: clamp(1.7rem, 7.5vw, 3rem); }
-  .doorstep-copy > p:last-child { font-size: .86rem; line-height: 1.3; }
-  .doorway {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    aspect-ratio: auto;
-    translate: none;
-  }
-  .doorway { container-type: size; }
-  .doorway picture { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-  .doorway-facade { object-fit: cover; object-position: center; }
-  .doorway-opening {
-    /* Match the width of the 1:2 facade after object-fit: cover. */
-    --facade-width: max(100cqw, 50cqh);
-    left: calc(50% - var(--facade-width) * .004);
-    top: calc(50% - var(--facade-width) * .044);
-    width: calc(var(--facade-width) * .467);
-  }
-  .door-help {
-    position: absolute;
-    z-index: 3;
-    inset-inline: var(--gutter);
-    bottom: calc(clamp(2rem, 5svh, 2.5rem) + env(safe-area-inset-bottom, 0px));
-    margin: 0;
-    text-align: center;
-    text-shadow: 0 1px 5px #0e1a12, 0 0 10px #0e1a12;
-  }
-  .doorway::after {
-    background: linear-gradient(to bottom, #17271d62, transparent 17%, transparent 81%, #17271d5c);
-  }
-  .letter-room { height: var(--viewport-height, 100dvh); min-height: var(--viewport-height, 100dvh); overflow: hidden; overflow: clip; }
-  .letter { height: var(--viewport-height, 100dvh); }
-  .rsvp-backdrop {
-    inset: 0;
-    height: 100%;
-    max-height: none;
-    background-color: #422619;
-    background-image: linear-gradient(180deg, #26161050, transparent 22% 70%, #422619), url("../assets/shire-writing-desk-mobile-long-quill-recolored.png");
-    background-size: 100% 100%, cover;
-    background-position: center, center;
-    background-repeat: no-repeat;
-  }
-  .rsvp-candles {
-    top: 50%;
-    width: max(100cqw, calc(100cqh * 864 / 1821));
-    aspect-ratio: 864 / 1821;
-    translate: -50% -50%;
-  }
-  .rsvp-candles > span { width: .58%; height: 1.35%; }
-  .route-section {
-    position: relative;
-    display: block;
-    height: var(--viewport-height, 100dvh);
-    min-height: var(--viewport-height, 100dvh);
-    padding: 0;
-    overflow: hidden;
-    background: #241810;
-  }
-  .route-section h2 {
-    position: absolute;
-    z-index: 3;
-    inset: clamp(1rem, 3vh, 2rem) var(--gutter) auto;
-    margin: 0;
-    color: #fff0d4;
-    font-size: clamp(1.6rem, 6vw, 2.4rem);
-    text-shadow: 0 2px 12px #160d08, 0 0 24px #160d08;
-  }
-  .route-table { position: absolute; inset: 0; height: 100%; min-height: 0; overflow: hidden; overflow: clip; }
-  .route-desk { height: 100%; }
-  .route-desk-picture {
-    position: relative;
-    display: block;
-    height: 100%;
-    overflow: hidden;
-  }
-  .route-desk-camera { height: 100%; container-type: size; transform: scale(1); }
-  .route-desk-image, .route-desk-scene { width: 100%; height: 100%; }
-  .route-desk-picture::after {
-    position: absolute;
-    inset: 0;
-    content: "";
-    pointer-events: none;
-    background: radial-gradient(ellipse at center, transparent 57%, #24181024 82%, #24181068 100%);
-    backdrop-filter: blur(0);
-    mask-image: radial-gradient(ellipse at center, transparent 59%, #000 91%);
-    -webkit-mask-image: radial-gradient(ellipse at center, transparent 59%, #000 91%);
-  }
-  .route-desk-scene {
-    object-fit: cover;
-  }
-  .route-desk.is-arriving .route-desk-camera {
-    animation: route-approach 5s cubic-bezier(.4, 0, .2, 1) both;
-    will-change: transform;
-  }
-  @keyframes route-approach {
-    from { transform: scale(1); }
-    to { transform: translateX(14vw) scale(1.85); }
-  }
-  .route-desk {
-    width: 100%;
-    margin-inline-start: 0;
-  }
-  .route-schedule-mini {
-    --scene-width: max(100cqw, calc(100cqh * 2 / 3));
-    top: calc(50% - var(--scene-width) * .05);
-    left: calc(50% + var(--scene-width) * .135);
-    width: clamp(3.2rem, 13vw, 4rem);
-  }
-  .route-schedule-mini-copy { font-size: clamp(.4rem, 3.2cqw, .55rem); }
-  .route-destination {
-    top: 50%;
-    left: 50%;
-    translate: -50% -50%;
-    opacity: 0;
-  }
-  .route-desk.is-arriving .route-destination {
-    animation: route-pin-appear 1s ease 5s forwards;
-  }
-  @keyframes route-pin-appear {
-    from { opacity: 0; scale: .8; }
-    to { opacity: 1; scale: 1; }
-  }
-  .route-destination {
-    align-content: end;
-    min-height: 48px;
-  }
-  .route-destination-name { font-size: clamp(.88rem, 3.7vw, 1rem); }
-  .schedule-parchment {
-    padding-block: clamp(4rem, min(12svh, 26vw), 7rem);
-    padding-inline: clamp(1.05rem, 6vw, 2.5rem);
-  }
-  .schedule li { min-height: clamp(4.8rem, 10svh, 5.9rem); }
-  .wardrobe {
-    padding: clamp(1rem, 4vw, 1.5rem);
-    background-image: url("../assets/shire-wardrobe-mobile-muted.png");
-    background-position: center;
-    background-size: cover;
-  }
-  .outfit-deck.is-carousel li { width: min(52%, 17rem); }
-  .outfit-deck [data-position="previous"] { transform: translateX(-49%) rotate(-8deg) scale(.86); }
-  .outfit-deck [data-position="next"] { transform: translateX(49%) rotate(8deg) scale(.86); }
-  .outfit-deck.is-carousel { touch-action: pan-y pinch-zoom; overscroll-behavior-x: contain; }
-  .outfit-controls .button { min-height: 44px; }
-  .hobbit-wardrobe-columns { grid-template-columns: 1fr; }
-  .guest-book { --book-page-width: min(82cqw, 22rem); --book-surface: perspective(1300px) rotateX(28deg); --book-closed-offset: translate(0, clamp(-1.5rem, -3svh, -.5rem)); --book-open-surface: perspective(1300px) rotateX(18deg); }
-  .guest-book-binding { width: min(82%, 22rem); }
-  :is(#guest-form, .kitchen-options) fieldset label {
-    min-height: 44px;
-    align-items: center;
-  }
-  .guest-book-page { gap: .25rem; font-size: .78rem; line-height: 1.22; }
-  .guest-book-page > p { margin-bottom: 0; }
-  #guest-form { padding: clamp(.55rem, 3.6cqw, .85rem); }
-  #guest-form fieldset label { min-height: 1.85rem; }
-  #guest-form .button { min-height: 2.4rem; padding: .3rem .6rem; font-size: inherit; line-height: 1.2; }
-  .rsvp {
-    padding-block: clamp(4rem, min(20vw, 12svh), 8rem) clamp(1.5rem, 6svh, 3rem);
-  }
-  .gifts p { max-width: 34ch; }
+.hero,
+.doorstep,
+.letter-room {
+  width: min(100%, var(--viewport-width, 100vw));
+  height: var(--viewport-height, 100dvh);
+  min-height: var(--viewport-height, 100dvh);
+  max-height: var(--viewport-height, 100dvh);
+  overflow: hidden; overflow: clip;
+  margin-inline: auto;
 }
+.letter-room { overflow: hidden; overflow: clip; }
+.letter-backdrop {
+  width: max(100%, calc(100cqh * var(--backdrop-ratio)));
+  aspect-ratio: var(--backdrop-ratio);
+  background-image: url("../assets/wedding-invitation-hearth-mobile-1320x2868.png");
+}
+.letter-candles > span {
+  top: var(--mobile-y);
+  left: var(--mobile-x);
+  width: .5%;
+  height: .94%;
+}
+.couple-frame {
+  top: 37.5%;
+  width: min(36cqw, 18cqh);
+}
+.letter-copy { transition: translate .65s ease; }
+.invitation-envelope.is-read .letter-copy { translate: -50% min(12cqh, 7rem); }
+.fireplace-effects {
+  top: 60%;
+  left: 42.03%;
+  width: 15.93%;
+  height: 8%;
+}
+.hero { height: var(--viewport-height, 100dvh); }
+.hero h1 span { display: block; }
+.hero h1 { line-height: 1; }
+.hero .eyebrow { font-size: clamp(.85rem, 3.65vw, 1.05rem); }
+.hero-note { max-width: 27ch; font-size: 1rem; }
+.doorstep {
+  grid-template-columns: minmax(0, 1fr);
+  position: relative;
+  isolation: isolate;
+  align-content: stretch;
+  gap: 0;
+  overflow: hidden; overflow: clip;
+  height: var(--viewport-height, 100dvh);
+  min-height: var(--viewport-height, 100dvh);
+  padding-block: 0;
+  background: #17271d;
+}
+.doorstep-copy {
+  position: absolute;
+  z-index: 2;
+  inset: clamp(.65rem, 2svh, 1rem) var(--gutter) auto;
+  width: auto;
+  max-width: 27rem;
+  margin-inline: auto;
+  text-shadow: 0 1px 5px #0e1a12, 0 0 10px #0e1a12;
+}
+.doorstep h2 { font-size: clamp(1.7rem, 7.5vw, 3rem); }
+.doorstep-copy > p:last-child { font-size: .86rem; line-height: 1.3; }
+.doorway {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  aspect-ratio: auto;
+  translate: none;
+}
+.doorway { container-type: size; }
+.doorway picture { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.doorway-facade { object-fit: cover; object-position: center; }
+.doorway-opening {
+  /* Recover the source width to position the door on the cropped facade. */
+  --facade-width: calc(max(100cqw, 100cqh * var(--backdrop-ratio)) * .5 / var(--backdrop-ratio));
+  left: calc(50% - var(--facade-width) * .004);
+  top: calc(50% - var(--facade-width) * .044);
+  width: calc(var(--facade-width) * .467);
+}
+.door-help {
+  position: absolute;
+  z-index: 3;
+  inset-inline: var(--gutter);
+  bottom: calc(clamp(2rem, 5svh, 2.5rem) + env(safe-area-inset-bottom, 0px));
+  margin: 0;
+  text-align: center;
+  text-shadow: 0 1px 5px #0e1a12, 0 0 10px #0e1a12;
+}
+.doorway::after {
+  background: linear-gradient(to bottom, #17271d62, transparent 17%, transparent 81%, #17271d5c);
+}
+.letter-room { height: var(--viewport-height, 100dvh); min-height: var(--viewport-height, 100dvh); overflow: hidden; overflow: clip; }
+.letter { height: var(--viewport-height, 100dvh); }
+.rsvp-backdrop {
+  inset: 0;
+  height: 100%;
+  max-height: none;
+  background-color: #422619;
+  background-image: linear-gradient(180deg, #26161050, transparent 22% 70%, #422619), url("../assets/shire-writing-desk-mobile-long-quill-recolored-1320x2868.png");
+  background-size: 100% 100%, cover;
+  background-position: center, center;
+  background-repeat: no-repeat;
+}
+.rsvp-candles {
+  top: 50%;
+  width: max(100cqw, calc(100cqh * var(--backdrop-ratio)));
+  aspect-ratio: var(--backdrop-ratio);
+  translate: -50% -50%;
+}
+.rsvp-candles > span { width: .58%; height: 1.35%; }
+.route-section {
+  position: relative;
+  display: block;
+  height: var(--viewport-height, 100dvh);
+  min-height: var(--viewport-height, 100dvh);
+  padding: 0;
+  overflow: hidden;
+  background: #241810;
+}
+.route-section h2 {
+  position: absolute;
+  z-index: 3;
+  inset: clamp(1rem, 3vh, 2rem) var(--gutter) auto;
+  margin: 0;
+  color: #fff0d4;
+  font-size: clamp(1.6rem, 6vw, 2.4rem);
+  text-shadow: 0 2px 12px #160d08, 0 0 24px #160d08;
+}
+.route-table { position: absolute; inset: 0; height: 100%; min-height: 0; overflow: hidden; overflow: clip; }
+.route-desk { height: 100%; }
+.route-desk-picture {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+}
+.route-desk-camera { height: 100%; container-type: size; transform: scale(1); }
+.route-desk-image, .route-desk-scene { width: 100%; height: 100%; }
+.route-desk-picture::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 57%, #24181024 82%, #24181068 100%);
+  backdrop-filter: blur(0);
+  mask-image: radial-gradient(ellipse at center, transparent 59%, #000 91%);
+  -webkit-mask-image: radial-gradient(ellipse at center, transparent 59%, #000 91%);
+}
+.route-desk-scene {
+  object-fit: cover;
+}
+.route-desk.is-arriving .route-desk-camera {
+  animation: route-approach 5s cubic-bezier(.4, 0, .2, 1) both;
+  will-change: transform;
+}
+@keyframes route-approach {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+.route-desk {
+  width: 100%;
+  margin-inline-start: 0;
+}
+.route-schedule-mini {
+  --scene-width: calc(max(100cqw, 100cqh * var(--backdrop-ratio)) * 2 / 3 / var(--backdrop-ratio));
+  top: calc(50% - var(--scene-width) * .05);
+  left: calc(50% + var(--scene-width) * .135);
+  width: clamp(3.2rem, 13vw, 4rem);
+}
+.route-schedule-mini-copy { font-size: clamp(.4rem, 3.2cqw, .55rem); }
+.route-destination {
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  opacity: 0;
+}
+.route-desk.is-arriving .route-destination {
+  animation: route-pin-appear 1s ease 5s forwards;
+}
+@keyframes route-pin-appear {
+  from { opacity: 0; scale: .8; }
+  to { opacity: 1; scale: 1; }
+}
+.route-destination {
+  align-content: end;
+  min-height: 48px;
+}
+.route-destination-name { font-size: clamp(.88rem, 3.7vw, 1rem); }
+.schedule-parchment {
+  padding-block: clamp(4rem, min(12svh, 26vw), 7rem);
+  padding-inline: clamp(1.05rem, 6vw, 2.5rem);
+}
+.schedule li { min-height: clamp(4.8rem, 10svh, 5.9rem); }
+.wardrobe {
+  padding: clamp(1rem, 4vw, 1.5rem);
+  background-color: #21140e;
+  background-image: url("../assets/shire-wardrobe-mobile-outpaint-1320x2868.png");
+  background-position: center;
+  background-size: cover;
+}
+.outfit-deck.is-carousel li { width: min(52%, 17rem); }
+.outfit-deck [data-position="previous"] { transform: translateX(-49%) rotate(-8deg) scale(.86); }
+.outfit-deck [data-position="next"] { transform: translateX(49%) rotate(8deg) scale(.86); }
+.outfit-deck.is-carousel { touch-action: pan-y pinch-zoom; overscroll-behavior-x: contain; }
+.outfit-controls .button { min-height: 44px; }
+.hobbit-wardrobe-columns { grid-template-columns: 1fr; }
+.guest-book { --book-page-width: min(82cqw, 22rem); --book-surface: perspective(1300px) rotateX(28deg); --book-closed-offset: translate(0, clamp(-1.5rem, -3svh, -.5rem)); --book-open-surface: perspective(1300px) rotateX(18deg); }
+.guest-book-binding { width: min(82%, 22rem); }
+:is(#guest-form, .kitchen-options) fieldset label {
+  min-height: 44px;
+  align-items: center;
+}
+.guest-book-page { gap: .25rem; font-size: .78rem; line-height: 1.22; }
+.guest-book-page > p { margin-bottom: 0; }
+#guest-form { padding: clamp(.55rem, 3.6cqw, .85rem); }
+#guest-form fieldset label { min-height: 1.85rem; }
+#guest-form .button { min-height: 2.4rem; padding: .3rem .6rem; font-size: inherit; line-height: 1.2; }
+.rsvp {
+  padding-block: clamp(4rem, min(20vw, 12svh), 8rem) clamp(1.5rem, 6svh, 3rem);
+}
+.gifts p { max-width: 34ch; }
 
 /* Short phones: use the available height as well as width for vertical spacing. */
-@media (max-width: 42rem) and (max-height: 48rem) {
+@media (max-height: 48rem) {
   .doorstep { gap: .65rem; padding-block: .75rem; }
   .doorstep h2 { margin-block: .15rem .35rem; }
   .wardrobe { padding-block: .65rem; }
@@ -1929,13 +1903,18 @@ html.is-loading { overflow: hidden; }
   #guest-form fieldset label { min-height: 1.75rem; }
   #guest-form .button { min-height: 2.4rem; }
   .gifts { gap: .45rem; }
-  .gifts-scene { --gifts-scene-height: 34svh; }
   .hobbit-wardrobe { font-size: clamp(.68rem, 2.7vw, .78rem); line-height: 1.28; }
   .hobbit-wardrobe h3 { font-size: clamp(.85rem, 3.2vw, 1rem); }
   .hobbit-wardrobe-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* Wide, short phone viewports need landscape sized artwork and tighter margins. */
+@media (max-height: 40rem) {
+  .schedule-section { gap: .5rem; padding-block: .75rem; }
+  .schedule-parchment { padding-block: clamp(2.4rem, 8svh, 3rem); }
+  .schedule li { min-height: 4.1rem; padding-block: .5rem; }
+}
+
+/* Keep the portrait artwork and tighten spacing on short landscape screens. */
 @media (max-height: 34rem) and (orientation: landscape) {
   .hero { padding-block: clamp(.8rem, 3svh, 1.5rem); }
   .hero h1 { font-size: clamp(2.4rem, 9svh, 4rem); }
@@ -1949,14 +1928,6 @@ html.is-loading { overflow: hidden; }
   .doorstep-copy { position: relative; inset: auto; width: min(100% - var(--gutter) * 2, 37rem); justify-self: center; }
   .doorstep h2 { font-size: clamp(1.35rem, 4.5svh, 1.8rem); margin-block: .15rem .3rem; }
   .doorstep-copy > p:last-child { font-size: clamp(.75rem, 2.2svh, .88rem); line-height: 1.3; }
-  .doorway {
-    left: auto;
-    justify-self: center;
-    width: min(100vw, max(12rem, calc(150svh - 21rem)));
-    max-width: none;
-    aspect-ratio: 3 / 2;
-    translate: none;
-  }
   .letter { height: var(--viewport-height, 100dvh); }
   .letter-copy { gap: .35rem; padding: .65rem .8rem; }
   .letter-copy h2 { font-size: clamp(1.2rem, 5svh, 1.8rem); }
@@ -1981,20 +1952,14 @@ html.is-loading { overflow: hidden; }
   .route-table { position: absolute; inset: 0; height: 100%; min-height: 0; overflow: hidden; overflow: clip; }
   .route-desk, .route-desk-picture, .route-desk-camera { height: 100%; overflow: hidden; }
   .route-desk-image, .route-desk-scene { width: 100%; height: 100%; }
-  .route-desk-scene { object-fit: cover; }
   .route-desk-camera { container-type: size; }
-  .route-schedule-mini {
-    --scene-width: max(100cqw, calc(100cqh * 1.5));
-    top: calc(50% + var(--scene-width) * .017);
-    left: calc(50% + var(--scene-width) * .115);
-    width: clamp(2.85rem, 8.7svh, 3.7rem);
-  }
+  .route-schedule-mini { width: clamp(2.85rem, 8.7svh, 3.7rem); }
   .route-schedule-mini-copy { font-size: clamp(.4rem, 3.2cqw, .52rem); }
   .route-destination { top: 50%; left: 50%; translate: -50% -50%; }
   .schedule-section { gap: .35rem; padding-block: .5rem; }
   .schedule-section > h2 { font-size: clamp(1.15rem, 4svh, 1.65rem); }
-  .schedule-parchment { padding: clamp(2rem, 8svh, 3.5rem) clamp(1rem, 3vw, 2rem); }
-  .schedule li { min-height: clamp(3.2rem, 8svh, 4rem); padding-block: .35rem; }
+  .schedule-parchment { padding: clamp(1.65rem, 7svh, 3.5rem) clamp(1rem, 3vw, 2rem); }
+  .schedule li { min-height: clamp(2.9rem, 8svh, 4rem); padding-block: .25rem; }
   .schedule time { font-size: clamp(1.1rem, 4svh, 1.45rem); }
   .wardrobe { padding-block: .4rem; }
   .wardrobe-cards-screen h2, .hobbit-wardrobe h2 { margin-bottom: .25rem; }
@@ -2017,9 +1982,9 @@ html.is-loading { overflow: hidden; }
   #guest-form :is(.guest-book-field, fieldset) label { min-height: 1.8rem; }
   #guest-form .button { min-height: 1.9rem; padding: .25rem .55rem; font-size: inherit; line-height: 1.2; }
   .gifts { gap: .35rem; padding-block: .5rem; }
+  .gifts-scene-art { top: 76%; translate: 0 -76%; }
   .gifts h2 { font-size: clamp(1.2rem, 5svh, 1.7rem); }
   .gifts p, .gifts .footer { font-size: clamp(.68rem, 2svh, .8rem); line-height: 1.25; }
-  .gifts-scene { --gifts-scene-height: 32svh; }
   .gifts .footer { padding: 0 var(--gutter); }
   .gifts .footer span { font-size: 1.05em; }
   .kitchen-drinks {
@@ -2033,11 +1998,9 @@ html.is-loading { overflow: hidden; }
   .kitchen-scene-tip { inset-inline: 4%; bottom: 1%; font-size: clamp(.42rem, 1.8cqw, .56rem); line-height: 1.1; }
 }
 
-@media (max-width: 34rem) {
-  .kitchen-choices { grid-template-columns: 1fr; gap: .45rem; }
-  .kitchen-choices fieldset:first-child { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  #kitchen-options fieldset:first-child label { min-width: 0; gap: .2rem; font-size: .78rem; }
-}
+.kitchen-choices { grid-template-columns: 1fr; gap: .45rem; }
+.kitchen-choices fieldset:first-child { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#kitchen-options fieldset:first-child label { min-width: 0; gap: .2rem; font-size: .78rem; }
 
 @media (prefers-reduced-motion: reduce) {
   .invitation-envelope, .envelope-flap, .envelope-pocket, .letter-copy { transition: none; }
