@@ -157,16 +157,6 @@ function setUpFireworks() {
     }
 }
 
-function scrollVerticallyTo(element, center = false) {
-    const bounds = element.getBoundingClientRect();
-    const offset = center ? Math.max(0, (window.innerHeight - bounds.height) / 2) : 0;
-    window.scrollTo({
-        top: window.scrollY + bounds.top - offset,
-        left: 0,
-        behavior: reducedMotion.matches ? 'instant' : 'smooth'
-    });
-}
-
 function setUpScreenScrolling() {
     const screens = [...document.querySelectorAll('main > header, main > section, .inside > section, .inside > footer')];
     let activeScreen;
@@ -319,17 +309,11 @@ function setUpOpeningScreens() {
         if (active !== from) return false;
         active = next;
         applyLock();
-        if (next) {
-            next.scrollIntoView({ behavior: 'instant', block: 'start' });
-            history.replaceState(null, '', '#' + next.id);
-        }
+        if (next) history.replaceState(null, '', '#' + next.id);
         return true;
     }
 
-    if (active) {
-        applyLock();
-        requestAnimationFrame(() => active?.scrollIntoView({ behavior: 'instant', block: 'start' }));
-    }
+    if (active) applyLock();
 
     hero.querySelector('a[href="#doorstep"]').addEventListener('click', event => {
         if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
@@ -364,7 +348,7 @@ function setUpDoor(advanceOpeningScreen) {
         inside.hidden = false;
         help.classList.add('is-dismissed');
         const hadFocus = document.activeElement === door;
-        if (!advanceOpeningScreen(door.closest('#doorstep'), invitation)) scrollVerticallyTo(invitation);
+        advanceOpeningScreen(door.closest('#doorstep'), invitation);
         door.disabled = true;
         if (hadFocus) invitationButton.focus({ preventScroll: true });
     }
@@ -406,11 +390,11 @@ function setUpInvitation(advanceOpeningScreen) {
         paper.setAttribute('role', 'button');
         paper.setAttribute('aria-label', 'Перейти к разделу «Как добраться»');
         paper.classList.add('is-next-screen-link');
-        paper.addEventListener('click', () => scrollVerticallyTo(document.querySelector('.route-section')));
+        paper.addEventListener('click', () => { window.location.hash = '#route-section'; });
         paper.addEventListener('keydown', (event) => {
             if (event.key === 'Enter' || event.key === ' ') {
                 event.preventDefault();
-                scrollVerticallyTo(document.querySelector('.route-section'));
+                window.location.hash = '#route-section';
             }
         });
     }, { once: true });
@@ -823,7 +807,6 @@ function setUpGuestForm() {
     cover.addEventListener('click', async () => {
         cover.setAttribute('aria-expanded', 'true');
         binding.classList.add('is-opening');
-        scrollVerticallyTo(binding, true);
         const opening = binding.getAnimations({ subtree: true });
         await Promise.allSettled(opening.map(animation => animation.finished));
 
