@@ -22,6 +22,8 @@
   --gutter: max(clamp(1rem, 5vw, 4rem), env(safe-area-inset-left), env(safe-area-inset-right));
   --viewport-height: 100dvh;
   --viewport-width: 100vw;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   font-family: Aniron, Georgia, "Times New Roman", serif;
   background: var(--forest);
   color: var(--ink);
@@ -260,7 +262,7 @@ p + p { margin-top: 0.8em; }
 .hero-note { max-width: 32ch; margin-inline: auto; font-size: 1.15em; }
 .hero .button {
   position: absolute;
-  bottom: 15px;
+  bottom: calc(15px + env(safe-area-inset-bottom, 0px));
   left: 50%;
   width: max-content;
   max-width: calc(100% - var(--gutter) * 2);
@@ -374,7 +376,7 @@ p + p { margin-top: 0.8em; }
   container-type: size;
   width: 100%;
   height: max(100dvh, 34rem);
-  overflow: clip;
+  overflow: hidden; overflow: clip;
   isolation: isolate;
 }
 .letter-backdrop {
@@ -1152,7 +1154,7 @@ p + p { margin-top: 0.8em; }
     width: 100%;
     height: 100%;
     margin: 0;
-    overflow: clip;
+    overflow: hidden; overflow: clip;
     container-type: size;
     pointer-events: none;
   }
@@ -1378,7 +1380,7 @@ p + p { margin-top: 0.8em; }
   display: grid;
   grid-template-rows: 1fr;
   isolation: isolate;
-  overflow: clip;
+  overflow: hidden; overflow: clip;
   padding: clamp(8rem, 24vw, 21rem) var(--gutter) clamp(3rem, 9vw, 7rem);
   background: #422619;
 }
@@ -1682,10 +1684,10 @@ html.is-loading { overflow: hidden; }
     height: var(--viewport-height, 100dvh);
     min-height: var(--viewport-height, 100dvh);
     max-height: var(--viewport-height, 100dvh);
-    overflow: clip;
+    overflow: hidden; overflow: clip;
     margin-inline: auto;
   }
-  .letter-room { overflow: clip; }
+  .letter-room { overflow: hidden; overflow: clip; }
   .letter-backdrop {
     width: max(100%, calc(100cqh * 2 / 3));
     aspect-ratio: 2 / 3;
@@ -1720,7 +1722,7 @@ html.is-loading { overflow: hidden; }
     isolation: isolate;
     align-content: stretch;
     gap: 0;
-    overflow: clip;
+    overflow: hidden; overflow: clip;
     height: var(--viewport-height, 100dvh);
     min-height: var(--viewport-height, 100dvh);
     padding-block: 0;
@@ -1761,7 +1763,7 @@ html.is-loading { overflow: hidden; }
     position: absolute;
     z-index: 3;
     inset-inline: var(--gutter);
-    bottom: clamp(2rem, 5svh, 2.5rem);
+    bottom: calc(clamp(2rem, 5svh, 2.5rem) + env(safe-area-inset-bottom, 0px));
     margin: 0;
     text-align: center;
     text-shadow: 0 1px 5px #0e1a12, 0 0 10px #0e1a12;
@@ -1769,7 +1771,7 @@ html.is-loading { overflow: hidden; }
   .doorway::after {
     background: linear-gradient(to bottom, #17271d62, transparent 17%, transparent 81%, #17271d5c);
   }
-  .letter-room { height: var(--viewport-height, 100dvh); min-height: var(--viewport-height, 100dvh); overflow: clip; }
+  .letter-room { height: var(--viewport-height, 100dvh); min-height: var(--viewport-height, 100dvh); overflow: hidden; overflow: clip; }
   .letter { height: var(--viewport-height, 100dvh); }
   .rsvp-backdrop {
     inset: 0;
@@ -1806,7 +1808,7 @@ html.is-loading { overflow: hidden; }
     font-size: clamp(1.6rem, 6vw, 2.4rem);
     text-shadow: 0 2px 12px #160d08, 0 0 24px #160d08;
   }
-  .route-table { position: absolute; inset: 0; height: 100%; min-height: 0; overflow: clip; }
+  .route-table { position: absolute; inset: 0; height: 100%; min-height: 0; overflow: hidden; overflow: clip; }
   .route-desk { height: 100%; }
   .route-desk-picture {
     position: relative;
@@ -1973,7 +1975,7 @@ html.is-loading { overflow: hidden; }
     margin: 0;
     font-size: clamp(1.1rem, 4svh, 1.5rem);
   }
-  .route-table { position: absolute; inset: 0; height: 100%; min-height: 0; overflow: clip; }
+  .route-table { position: absolute; inset: 0; height: 100%; min-height: 0; overflow: hidden; overflow: clip; }
   .route-desk, .route-desk-picture, .route-desk-camera { height: 100%; overflow: hidden; }
   .route-desk-image, .route-desk-scene { width: 100%; height: 100%; }
   .route-desk-scene { object-fit: cover; }

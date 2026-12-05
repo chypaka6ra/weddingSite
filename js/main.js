@@ -349,6 +349,26 @@ function setUpOpeningScreens() {
     const screens = document.querySelectorAll('main > header, main > section, .inside > section, .inside > footer');
     const hash = window.location.hash;
     let active = hash ? [hero, doorstep, letter].find(screen => '#' + screen.id === hash) : hero;
+    let touchOrigin = null;
+
+    document.addEventListener('touchstart', event => {
+        if (!active || event.touches.length !== 1) {
+            touchOrigin = null;
+            return;
+        }
+        const touch = event.touches[0];
+        touchOrigin = { x: touch.clientX, y: touch.clientY };
+    }, { passive: true });
+    document.addEventListener('touchmove', event => {
+        if (!active || !touchOrigin || event.touches.length !== 1) return;
+        const touch = event.touches[0];
+        const dx = touch.clientX - touchOrigin.x;
+        const dy = touch.clientY - touchOrigin.y;
+        if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) event.preventDefault();
+    }, { passive: false });
+    for (const eventName of ['touchend', 'touchcancel']) {
+        document.addEventListener(eventName, () => { touchOrigin = null; }, { passive: true });
+    }
 
     function applyLock() {
         document.documentElement.classList.toggle('is-opening-screen-locked', Boolean(active));
