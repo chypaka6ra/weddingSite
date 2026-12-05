@@ -173,51 +173,90 @@ function setUpScreenScrolling() {
     screens.forEach(screen => hashObserver.observe(screen));
 }
 
-function setUpAssetPreloading() {
-    const screens = document.querySelectorAll('main > header, main > section, .inside > section, .inside > footer');
-    const assets = [];
+async function setUpAssetPreloading(onFontReady, onProgress) {
+    const screens = [...document.querySelectorAll('main > header, main > section, .inside > section, .inside > footer')];
+    const groups = [];
     const seen = new Set();
-    const add = source => {
+    const add = (list, source) => {
         if (!source || source.startsWith('data:') || source.startsWith('blob:')) return;
         const url = new URL(source, document.baseURI).href;
         if (seen.has(url)) return;
         seen.add(url);
-        assets.push(url);
+        list.push(url);
     };
-    const addBackground = background => {
-        for (const match of background.matchAll(/url\(["']?(.*?)["']?\)/g)) add(match[1]);
+    const addBackground = (list, background) => {
+        for (const match of background.matchAll(/url\(["']?(.*?)["']?\)/g)) add(list, match[1]);
     };
 
-    add('assets/fonts/aniron/anirm___.ttf');
-    add('assets/fonts/aniron/anirb___.ttf');
     for (const screen of screens) {
+        const assets = [];
         const elements = [screen, ...screen.querySelectorAll('*')];
         for (const element of elements) {
-            if (element instanceof HTMLImageElement) add(element.currentSrc || element.src);
-            else if (element.tagName === 'AUDIO' || element.tagName === 'VIDEO') {
-                add(element.currentSrc || element.src || element.getAttribute('src'));
-            } else if (element.tagName === 'SOURCE') {
-                add(element.src || element.getAttribute('src'));
+            if (element instanceof HTMLImageElement) add(assets, element.currentSrc || element.src);
+            else if (element.tagName === 'AUDIO' && element.id === 'background-music') {
+                // Music is loaded in its own stage immediately after the fonts.
+            } else if (element.tagName === 'AUDIO' || element.tagName === 'VIDEO') {
+                add(assets, element.currentSrc || element.src || element.getAttribute('src'));
+            } else if (element.tagName === 'SOURCE') add(assets, element.src || element.getAttribute('src'));
+            if (element.classList.length || element.hasAttribute('style')) {
+                addBackground(assets, getComputedStyle(element).backgroundImage);
             }
-            if (!element.classList.length && !element.hasAttribute('style')) continue;
-            addBackground(getComputedStyle(element).backgroundImage);
         }
-        if (screen.id === 'hero') {
-            if (document.getElementById('hero-fireworks')) add('assets/firework-frames.jpg');
-            const music = document.getElementById('background-music');
-            if (music) add(music.currentSrc || music.src || music.getAttribute('src'));
-        }
-        if (screen.id === 'wardrobe' && document.getElementById('outfit-deck')) add('assets/one-ring-card.png');
+        if (screen.id === 'hero' && document.getElementById('hero-fireworks')) add(assets, 'assets/firework-frames.jpg');
+        if (screen.id === 'wardrobe' && document.getElementById('outfit-deck')) add(assets, 'assets/one-ring-card.png');
+        groups.push(assets);
     }
 
-    if (!('serviceWorker' in navigator)) return;
-    const secureContext = location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname);
-    if (!secureContext) return;
+    const fonts = [
+        new URL('assets/fonts/aniron/anirm___.ttf', document.baseURI).href,
+        new URL('assets/fonts/aniron/anirb___.ttf', document.baseURI).href
+    ];
+    const music = document.getElementById('background-music');
+    const musicUrl = music ? new URL(music.getAttribute('src'), document.baseURI).href : null;
+    const total = fonts.length + (musicUrl ? 1 : 0) + groups.reduce((count, group) => count + group.length, 0);
+    let completed = 0;
+    const report = () => onProgress(total ? completed / total : 1);
 
-    navigator.serviceWorker.register(new URL('service-worker.js', document.baseURI), { scope: new URL('./', document.baseURI).pathname })
-        .then(() => navigator.serviceWorker.ready)
-        .then(registration => registration.active?.postMessage({ type: 'PRECACHE_ASSETS', urls: assets }))
-        .catch(() => {});
+    async function download(url) {
+        try {
+            const response = await fetch(url, { credentials: 'same-origin', cache: 'force-cache' });
+            if (response.ok) {
+                if (response.body) {
+                    const reader = response.body.getReader();
+                    while (!(await reader.read()).done) { /* consume the response without holding large assets in memory */ }
+                } else await response.arrayBuffer();
+            }
+        } catch { /* continue if an optional asset is unavailable */ }
+        completed += 1;
+        report();
+    }
+
+    const secureContext = location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname);
+    if ('serviceWorker' in navigator && secureContext) {
+        try {
+            await navigator.serviceWorker.register(new URL('service-worker.js', document.baseURI), {
+                scope: new URL('./', document.baseURI).pathname
+            });
+            await Promise.race([
+                navigator.serviceWorker.ready,
+                new Promise(resolve => window.setTimeout(resolve, 1200))
+            ]);
+        } catch { /* direct fetch still works without a service worker */ }
+    }
+
+    await Promise.all(fonts.map(download));
+    try {
+        await Promise.all([
+            document.fonts.load('16px Aniron'),
+            document.fonts.load('700 16px Aniron')
+        ]);
+    } catch { /* use the site's fallback font if Aniron cannot be loaded */ }
+    onFontReady();
+
+    if (musicUrl) await download(musicUrl);
+    for (const group of groups) {
+        await Promise.all(group.map(download));
+    }
 }
 
 function setUpRouteArrival() {
@@ -257,39 +296,33 @@ function setUpBackgroundMusic() {
             signal: interaction.signal
         });
     }
-
-    playMusic();
 }
 
 function showWelcome() {
-    if (reducedMotion.matches || window.location.hash) return;
-
     const welcome = document.getElementById('welcome');
+    const seal = welcome.querySelector('.welcome-seal');
     const counter = document.getElementById('welcome-count');
     const main = document.querySelector('main');
-    const start = performance.now();
 
     welcome.hidden = false;
+    seal.hidden = true;
     main.inert = true;
     document.documentElement.classList.add('is-loading');
 
-    function tick(now) {
-        const progress = Math.min(1, (now - start) / 2100);
-        counter.textContent = Math.floor(progress * 100) + '%';
-        welcome.style.setProperty('--progress', progress);
-
-        if (progress < 1) {
-            requestAnimationFrame(tick);
-            return;
+    return {
+        fontReady() { seal.hidden = false; },
+        progress(value) {
+            const progress = Math.max(0, Math.min(1, value));
+            counter.textContent = Math.floor(progress * 100) + '%';
+            welcome.style.setProperty('--progress', progress);
+        },
+        finish() {
+            welcome.classList.add('is-finished');
+            main.inert = false;
+            document.documentElement.classList.remove('is-loading');
+            window.setTimeout(() => { welcome.hidden = true; }, reducedMotion.matches ? 0 : 450);
         }
-
-        welcome.classList.add('is-finished');
-        main.inert = false;
-        document.documentElement.classList.remove('is-loading');
-        window.setTimeout(() => { welcome.hidden = true; }, 450);
-    }
-
-    requestAnimationFrame(tick);
+    };
 }
 
 function setUpOpeningScreens() {
@@ -861,9 +894,12 @@ function setUpGuestForm() {
     });
 }
 
-setUpBackgroundMusic();
-setUpAssetPreloading();
-showWelcome();
+const loadingScreen = showWelcome();
+setUpAssetPreloading(() => loadingScreen.fontReady(), value => loadingScreen.progress(value))
+    .then(() => {
+        loadingScreen.finish();
+        setUpBackgroundMusic();
+    });
 setUpFireworks();
 const advanceOpeningScreen = setUpOpeningScreens();
 setUpDoor(advanceOpeningScreen);

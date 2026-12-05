@@ -12,7 +12,7 @@
 </head>
 <body>
   <div class="welcome" id="welcome" hidden aria-hidden="true">
-    <span class="welcome-seal"><span>М</span> <span class="welcome-seal-amp">&amp;</span> <span>В</span></span>
+    <span class="welcome-seal" hidden><span>М</span> <span class="welcome-seal-amp">&amp;</span> <span>В</span></span>
     <div class="welcome-meter"><span></span></div>
     <span id="welcome-count">0%</span>
   </div>
@@ -48,7 +48,7 @@
       </div>
       <a class="button button-gold" href="#doorstep">Подойти к двери</a>
     </header>
-    <audio id="background-music" src="assets/the-shire.mp3" autoplay loop></audio>
+    <audio id="background-music" src="assets/the-shire.mp3" preload="none" loop></audio>
 
     <section class="doorstep" id="doorstep" aria-labelledby="doorstep-title">
       <div class="doorstep-copy">
