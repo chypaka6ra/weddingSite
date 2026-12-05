@@ -39,6 +39,25 @@ function setUpFireworks() {
     let request = 0;
     let start;
     let layout;
+    let keyedSprite;
+
+    function prepareSprite() {
+        const matte = document.createElement('canvas');
+        matte.width = sprite.naturalWidth;
+        matte.height = sprite.naturalHeight;
+        const matteContext = matte.getContext('2d', { willReadFrequently: true });
+        matteContext.drawImage(sprite, 0, 0);
+        const pixels = matteContext.getImageData(0, 0, matte.width, matte.height);
+        const data = pixels.data;
+        for (let i = 0; i < data.length; i += 4) {
+            const light = Math.max(data[i], data[i + 1], data[i + 2]);
+            const alpha = Math.max(0, Math.min(1, (light - 24) / 36));
+            data[i + 3] = Math.round(data[i + 3] * alpha);
+        }
+        matteContext.putImageData(pixels, 0, 0);
+        keyedSprite = matte;
+        update();
+    }
 
     function measurePaths(width, height) {
         const canvasBox = canvas.getBoundingClientRect();
@@ -63,7 +82,7 @@ function setUpFireworks() {
     function drawFrame(frame, x, y, scale, opacity) {
         const [left, top, width, height, centerX, centerY] = frame;
         context.globalAlpha = opacity;
-        context.drawImage(sprite, left, top, width, height,
+        context.drawImage(keyedSprite || sprite, left, top, width, height,
             x + (left - centerX) * scale, y + (top - centerY) * scale,
             width * scale, height * scale);
     }
@@ -134,7 +153,8 @@ function setUpFireworks() {
     function update() {
         if (active && !reducedMotion.matches) {
             if (!sprite.src) sprite.src = 'assets/firework-frames.jpg';
-            if (sprite.naturalWidth && !request) request = requestAnimationFrame(draw);
+            if (sprite.naturalWidth && !keyedSprite) prepareSprite();
+            if (keyedSprite && !request) request = requestAnimationFrame(draw);
         } else if (request) {
             cancelAnimationFrame(request);
             request = 0;
@@ -143,7 +163,7 @@ function setUpFireworks() {
     }
 
     if (!context) return;
-    sprite.addEventListener('load', update);
+    sprite.addEventListener('load', prepareSprite, { once: true });
     reducedMotion.addEventListener('change', update);
     if ('IntersectionObserver' in window) {
         const observer = new IntersectionObserver(([entry]) => {
@@ -306,6 +326,8 @@ function showWelcome() {
     const root = document.documentElement;
     const captureViewport = () => {
         const visual = window.visualViewport;
+        if (visual && Math.abs(visual.scale - 1) > .01) return;
+        if (document.activeElement?.matches('input, textarea, select, [contenteditable="true"]')) return;
         const width = Math.round(visual?.width || root.clientWidth || window.innerWidth);
         const height = Math.round(visual?.height || window.innerHeight);
         root.style.setProperty('--device-width', `${screen.width}px`);
@@ -320,6 +342,17 @@ function showWelcome() {
     } else {
         window.addEventListener('orientationchange', captureViewport);
     }
+    let viewportFrame = 0;
+    const refreshViewport = () => {
+        if (viewportFrame) cancelAnimationFrame(viewportFrame);
+        viewportFrame = requestAnimationFrame(() => {
+            viewportFrame = 0;
+            captureViewport();
+        });
+    };
+    window.addEventListener('resize', refreshViewport, { passive: true });
+    window.visualViewport?.addEventListener('resize', refreshViewport, { passive: true });
+    document.addEventListener('focusout', refreshViewport);
 
     welcome.hidden = false;
     seal.hidden = true;
