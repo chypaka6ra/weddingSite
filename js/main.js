@@ -361,7 +361,8 @@ function setUpOpeningScreens() {
         applyLock();
         if (next) {
             history.replaceState(null, '', '#' + next.id);
-            next.scrollIntoView({ behavior: 'instant', block: 'start' });
+            const top = window.scrollY + next.getBoundingClientRect().top;
+            window.scrollTo(0, top);
         }
         return true;
     }
