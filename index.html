@@ -45,8 +45,8 @@
         <p class="eyebrow">Свадебное приглашение</p>
         <h1>Мария <span>и</span> Василий</h1>
         <p class="hero-note">Ждём вас на свадьбе в духе праздника Бильбо Бэггинса.</p>
-        <a class="button button-gold" href="#doorstep">Подойти к двери</a>
       </div>
+      <a class="button button-gold" href="#doorstep">Подойти к двери</a>
     </header>
     <audio id="background-music" src="assets/the-shire.mp3" autoplay loop></audio>
 
@@ -107,7 +107,7 @@
               <span class="ember" style="--x: 72%; --drift: 1.1cqw; --period: 2.9s; --delay: -0.4s"></span>
             </div>
             <figure class="couple-frame">
-              <img src="assets/maria-vasily-oil-couple.png" alt="Maria and Vasily together" loading="lazy" decoding="async">
+              <img src="assets/maria-vasily-oil-portrait-9298-impasto-vertical.png" width="1122" height="1402" alt="Портрет Марии и Василия маслом" loading="lazy" decoding="async">
             </figure>
           </div>
           <div class="invitation-envelope" id="invitation-envelope">
@@ -229,32 +229,39 @@
         </div>
       </section>
 
-      <section class="kitchen" id="kitchen" aria-labelledby="kitchen-title">
-        <div class="kitchen-menu wrap">
-          <h2 id="kitchen-title">Кухня</h2>
-          <p>Выберите горячее и напитки. Мы добавим ваши пожелания к ответу из Алой книги.</p>
-          <div class="kitchen-options" id="kitchen-options" hidden>
+      <section class="kitchen" id="kitchen" aria-label="Кухня Бильбо">
+        <div class="kitchen-scene">
+          <img src="assets/shire-kitchen-bilbo-room-recolored.png" width="841" height="1870" alt="" loading="lazy" decoding="async">
+          <button type="button" class="kitchen-menu-sign" id="kitchen-menu-sign" aria-haspopup="dialog" aria-controls="kitchen-menu-dialog" aria-label="Открыть меню" hidden><span class="kitchen-menu-preview" aria-hidden="true"></span></button>
+          <div class="kitchen-picks kitchen-drinks" aria-label="Напитки на столе"></div>
+          <div class="kitchen-picks kitchen-dishes" aria-label="Блюда на столе"></div>
+          <p class="kitchen-scene-tip" id="kitchen-scene-tip" hidden>Выберите блюдо и напитки, а также укажите аллергены</p>
+        </div>
+        <dialog class="kitchen-menu" id="kitchen-menu-dialog" aria-labelledby="kitchen-title">
+          <button type="button" class="kitchen-menu-close" aria-label="Закрыть меню">×</button>
+          <h2 id="kitchen-title">Меню</h2>
+          <div class="kitchen-options" id="kitchen-options">
             <div class="kitchen-choices">
               <fieldset>
                 <legend>Горячее</legend>
-                <label><input type="checkbox" name="hotDish" value="Птица (утка)" form="guest-form"> Птица (утка)</label>
-                <label><input type="checkbox" name="hotDish" value="Рыба" form="guest-form"> Рыба</label>
-                <label><input type="checkbox" name="hotDish" value="Мясо" form="guest-form"> Мясо</label>
+                <label><input type="radio" name="hotDish" data-item="duck" value="Птица (утка)" form="guest-form"> Утка</label>
+                <label><input type="radio" name="hotDish" data-item="fish" value="Рыба" form="guest-form"> Рыба</label>
+                <label><input type="radio" name="hotDish" data-item="meat" value="Мясо" form="guest-form"> Мясо</label>
               </fieldset>
               <fieldset>
                 <legend>Напитки</legend>
-                <label><input type="checkbox" name="drink" value="Шампанское" form="guest-form"> Шампанское</label>
-                <label><input type="checkbox" name="drink" value="Красное вино" form="guest-form"> Красное вино</label>
-                <label><input type="checkbox" name="drink" value="Белое вино" form="guest-form"> Белое вино</label>
-                <label><input type="checkbox" name="drink" value="Коньяк" form="guest-form"> Коньяк</label>
-                <label><input type="checkbox" name="drink" value="Безалкогольные напитки" form="guest-form"> Безалкогольные напитки</label>
+                <label><input type="checkbox" name="drink" data-item="sparkling" data-table-label="Игристое" value="Игристое" form="guest-form"> Игристое</label>
+                <label><input type="checkbox" name="drink" data-item="red-wine" data-table-label="Красное" value="Красное вино" form="guest-form"> Красное вино</label>
+                <label><input type="checkbox" name="drink" data-item="white-wine" data-table-label="Белое" value="Белое вино" form="guest-form"> Белое вино</label>
+                <label><input type="checkbox" name="drink" data-item="cognac" data-table-label="Коньяк" value="Коньяк" form="guest-form"> Коньяк</label>
+                <label><input type="checkbox" name="drink" data-item="mors" data-table-label="Морс" value="Безалкогольные напитки" form="guest-form"> Безалкогольные напитки</label>
               </fieldset>
             </div>
-            <label for="allergy">Аллергии или ограничения по питанию</label>
+            <label for="allergy">Аллергии и ограничения</label>
             <textarea id="allergy" name="allergy" maxlength="400" rows="2" form="guest-form"></textarea>
             <a class="button" href="#rsvp">К Алой книге</a>
           </div>
-        </div>
+        </dialog>
       </section>
 
       <section class="rsvp" id="rsvp" aria-label="Анкета гостя">
@@ -339,10 +346,19 @@
       <section class="section gifts" id="gifts" aria-labelledby="gifts-title">
         <h2 id="gifts-title">Подарки</h2>
         <p>Ваше присутствие и улыбки уже подарок. Вместо букета цветов мы будем рады бутылочке сладкого игристого вина.</p>
-        <picture class="gifts-scene">
-          <source media="(max-width: 40rem) and (orientation: portrait)" srcset="assets/shire-gifts-sideboard-mobile.png">
-          <img src="assets/shire-gifts-sideboard-v2.png" alt="" width="1672" height="941" loading="lazy" decoding="async">
-        </picture>
+        <div class="gifts-scene">
+          <div class="gifts-scene-art">
+            <picture>
+              <source media="(max-width: 40rem) and (orientation: portrait)" srcset="assets/shire-gifts-sideboard-mobile.png" width="941" height="1672">
+              <img src="assets/shire-gifts-sideboard-drawers.png" alt="" width="1672" height="941" loading="lazy" decoding="async">
+            </picture>
+            <button type="button" class="gifts-drawer" id="gifts-drawer" aria-label="Выдвинуть ящик комода" aria-expanded="false" hidden>
+              <span class="gifts-drawer-slot" aria-hidden="true"></span>
+              <span class="gifts-drawer-cat" aria-hidden="true"><img src="assets/shire-gifts-our-cat.png" alt="" loading="lazy" decoding="async"></span>
+              <span class="gifts-drawer-front" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
         <footer class="footer" id="footer"><p>С любовью,<br><span>Мария и Василий</span></p></footer>
       </section>
     </div>

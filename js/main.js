@@ -302,7 +302,45 @@ function showWelcome() {
     requestAnimationFrame(tick);
 }
 
-function setUpDoor() {
+function setUpOpeningScreens() {
+    const hero = document.getElementById('hero');
+    const doorstep = document.getElementById('doorstep');
+    const letter = document.getElementById('letter-room');
+    const screens = document.querySelectorAll('main > header, main > section, .inside > section, .inside > footer');
+    const hash = window.location.hash;
+    let active = hash ? [hero, doorstep, letter].find(screen => '#' + screen.id === hash) : hero;
+
+    function applyLock() {
+        document.documentElement.classList.toggle('is-opening-screen-locked', Boolean(active));
+        for (const screen of screens) screen.inert = Boolean(active && screen !== active);
+    }
+
+    function advance(from, next) {
+        if (active !== from) return false;
+        active = next;
+        applyLock();
+        if (next) {
+            next.scrollIntoView({ behavior: 'instant', block: 'start' });
+            history.replaceState(null, '', '#' + next.id);
+        }
+        return true;
+    }
+
+    if (active) {
+        applyLock();
+        requestAnimationFrame(() => active?.scrollIntoView({ behavior: 'instant', block: 'start' }));
+    }
+
+    hero.querySelector('a[href="#doorstep"]').addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+        if (!advance(hero, doorstep)) return;
+        event.preventDefault();
+        document.getElementById('door').focus({ preventScroll: true });
+    });
+    return advance;
+}
+
+function setUpDoor(advanceOpeningScreen) {
     const door = document.getElementById('door');
     const doorway = document.getElementById('doorway');
     const inside = document.getElementById('inside');
@@ -325,15 +363,16 @@ function setUpDoor() {
 
         inside.hidden = false;
         help.classList.add('is-dismissed');
-        if (document.activeElement === door) invitationButton.focus({ preventScroll: true });
+        const hadFocus = document.activeElement === door;
+        if (!advanceOpeningScreen(door.closest('#doorstep'), invitation)) scrollVerticallyTo(invitation);
         door.disabled = true;
-        scrollVerticallyTo(invitation);
+        if (hadFocus) invitationButton.focus({ preventScroll: true });
     }
 
     door.addEventListener('click', openDoor);
 }
 
-function setUpInvitation() {
+function setUpInvitation(advanceOpeningScreen) {
     const envelope = document.getElementById('invitation-envelope');
     const button = document.getElementById('envelope-button');
     const paper = document.getElementById('invitation-paper');
@@ -358,6 +397,7 @@ function setUpInvitation() {
         button.setAttribute('aria-expanded', 'true');
         const reveal = paper.getAnimations();
         await Promise.allSettled(reveal.map(animation => animation.finished));
+        advanceOpeningScreen(envelope.closest('#letter-room'));
         paper.inert = false;
         if (document.activeElement === button) heading.focus({ preventScroll: true });
         button.hidden = true;
@@ -407,13 +447,72 @@ function setUpScheduleTrail() {
     observer.observe(trail);
 }
 
-function setUpOutfitPreview(deck, wasSwiped = () => false) {
+function setUpHorizontalSwipe(surface, onSwipe) {
+    let start;
+    surface.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+        start = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    }, { passive: true });
+
+    window.addEventListener('pointerup', event => {
+        if (!start || event.pointerId !== start.id) return;
+        const dx = event.clientX - start.x;
+        const dy = event.clientY - start.y;
+        start = undefined;
+        if (Math.abs(dx) >= 38 && Math.abs(dx) >= Math.abs(dy) * 1.25) onSwipe(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
+    window.addEventListener('pointercancel', event => {
+        if (start?.id === event.pointerId) start = undefined;
+    }, { passive: true });
+}
+
+function setUpOutfitPreview(deck, wasSwiped, selectCard) {
     const preview = document.getElementById('outfit-preview');
     const close = document.getElementById('close-outfit-preview');
     const image = close.querySelector('img');
     let activeCard;
     let restBox;
     let closing = false;
+
+    let suppressCloseUntil = 0;
+
+    function showPhoto(card) {
+        const photo = card.querySelector('img');
+        activeCard = card;
+        image.src = photo.currentSrc || photo.src;
+        image.alt = photo.alt;
+        image.style.objectPosition = getComputedStyle(photo).objectPosition;
+    }
+
+    function movePreview(step) {
+        if (!preview.open || closing) return;
+        const cards = [...deck.querySelectorAll('.outfit-card-button')];
+        if (cards.length < 2) return;
+        const index = (cards.indexOf(activeCard) + step + cards.length) % cards.length;
+        const card = cards[index];
+
+        selectCard(card.closest('li'));
+        showPhoto(card);
+        if (!reducedMotion.matches) {
+            image.getAnimations().forEach(animation => animation.cancel());
+            image.animate([
+                { transform: 'translateX(' + step * 6 + '%)', opacity: .35 },
+                { transform: 'none', opacity: 1 }
+            ], { duration: 200, easing: 'ease-out' });
+        }
+    }
+
+    setUpHorizontalSwipe(close, step => {
+        if (!preview.open) return;
+        suppressCloseUntil = performance.now() + 450;
+        movePreview(step);
+    });
+    preview.addEventListener('keydown', event => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        movePreview(event.key === 'ArrowRight' ? 1 : -1);
+    });
 
     function transformFrom(box) {
         return `translate(${box.left - restBox.left}px, ${box.top - restBox.top}px) scale(${box.width / restBox.width}, ${box.height / restBox.height})`;
@@ -439,7 +538,9 @@ function setUpOutfitPreview(deck, wasSwiped = () => false) {
         closing = false;
     }
 
-    close.addEventListener('click', closePreview);
+    close.addEventListener('click', () => {
+        if (performance.now() >= suppressCloseUntil) closePreview();
+    });
     preview.addEventListener('click', event => {
         if (event.target === preview) closePreview();
     });
@@ -458,11 +559,9 @@ function setUpOutfitPreview(deck, wasSwiped = () => false) {
         button.append(photo);
         button.addEventListener('click', () => {
             if (wasSwiped() || preview.open || deck.getAttribute('aria-busy') === 'true') return;
-            activeCard = button;
             const start = button.getBoundingClientRect();
-            image.src = photo.currentSrc || photo.src;
-            image.alt = photo.alt;
-            image.style.objectPosition = getComputedStyle(photo).objectPosition;
+            suppressCloseUntil = 0;
+            showPhoto(button);
             preview.showModal();
             document.documentElement.classList.add('is-preview-open');
             restBox = close.getBoundingClientRect();
@@ -488,7 +587,11 @@ function setUpOutfitDeck() {
     let shuffling = false;
     let suppressCardClickUntil = 0;
 
-    setUpOutfitPreview(deck, () => performance.now() < suppressCardClickUntil);
+    setUpOutfitPreview(deck, () => performance.now() < suppressCardClickUntil, card => {
+        if (order.length < 3) return;
+        current = order.indexOf(card);
+        showCards();
+    });
     if (order.length < 3) return;
     deck.classList.add('is-carousel');
     controls.hidden = false;
@@ -531,21 +634,10 @@ function setUpOutfitDeck() {
         }
     }
 
-    let swipeStart;
-    deck.addEventListener('pointerdown', event => {
-        if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
-        swipeStart = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    }, { passive: true });
-    window.addEventListener('pointerup', event => {
-        if (!swipeStart || event.pointerId !== swipeStart.id) return;
-        const deltaX = event.clientX - swipeStart.x;
-        const deltaY = event.clientY - swipeStart.y;
-        swipeStart = undefined;
-        if (Math.abs(deltaX) < 38 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
+    setUpHorizontalSwipe(deck, step => {
         suppressCardClickUntil = performance.now() + 450;
-        move(deltaX < 0 ? 1 : -1);
-    }, { passive: true });
-    window.addEventListener('pointercancel', () => { swipeStart = undefined; }, { passive: true });
+        move(step);
+    });
 
     async function animateStack(cards, dealing) {
         const motion = cards.map((card, index) => {
@@ -633,18 +725,98 @@ function setUpOutfitDeck() {
     showCards();
 }
 
+function setUpKitchen() {
+    const sign = document.getElementById('kitchen-menu-sign');
+    const dialog = document.getElementById('kitchen-menu-dialog');
+    const preview = sign.querySelector('.kitchen-menu-preview');
+    const dishes = document.querySelector('.kitchen-dishes');
+    const drinks = document.querySelector('.kitchen-drinks');
+    const dishInputs = [...dialog.querySelectorAll('input[name="hotDish"]')];
+    const drinkInputs = [...dialog.querySelectorAll('input[name=drink]')];
+    const title = document.createElement('strong');
+    title.textContent = dialog.querySelector('h2').textContent;
+    preview.append(title);
+
+    for (const fieldset of dialog.querySelectorAll('fieldset')) {
+        const heading = document.createElement('b');
+        const list = document.createElement('span');
+        heading.textContent = fieldset.querySelector('legend').textContent;
+        list.textContent = [...fieldset.querySelectorAll('label')].map(label => label.textContent.trim()).join(' · ');
+        preview.append(heading, list);
+    }
+
+    const allergy = dialog.querySelector('#allergy');
+    const allergyNote = document.createElement('span');
+    allergyNote.className = 'kitchen-menu-allergy';
+    const syncAllergy = () => {
+        const value = allergy.value.trim();
+        allergyNote.hidden = !value;
+        allergyNote.textContent = value ? 'есть аллергия на ' + value : '';
+    };
+    syncAllergy();
+    allergy.addEventListener('input', syncAllergy);
+    preview.append(allergyNote);
+
+    sign.hidden = false;
+    document.getElementById('kitchen-scene-tip').hidden = false;
+    sign.addEventListener('click', () => dialog.showModal());
+    dialog.querySelector('.kitchen-menu-close').addEventListener('click', () => dialog.close());
+    dialog.querySelector('a[href="#rsvp"]').addEventListener('click', () => dialog.close());
+
+    const dishButtons = dishInputs.map(input => addKitchenItem(input, dishes));
+    const syncDishes = () => dishInputs.forEach((input, i) => {
+        dishButtons[i].setAttribute('aria-pressed', String(input.checked));
+    });
+    syncDishes();
+    for (const input of dishInputs) input.addEventListener('change', syncDishes);
+    for (const input of drinkInputs) {
+        const button = addKitchenItem(input, drinks);
+        const sync = () => button.setAttribute('aria-pressed', String(input.checked));
+        input.addEventListener('change', sync);
+        sync();
+    }
+}
+
+function addKitchenItem(input, collection) {
+    const label = input.labels[0].textContent.trim();
+    const button = document.createElement('button');
+    const image = document.createElement('img');
+    const tag = document.createElement('span');
+
+    button.type = 'button';
+    button.className = 'kitchen-pick';
+    button.setAttribute('aria-label', label);
+    image.src = 'assets/kitchen-item-' + input.dataset.item + '.png';
+    image.alt = '';
+    tag.className = 'kitchen-item-tag';
+    tag.textContent = input.dataset.tableLabel || label;
+    button.append(image, tag);
+    collection.append(button);
+
+    button.addEventListener('click', () => input.click());
+    return button;
+}
+
+function setUpGiftsDrawer() {
+    const drawer = document.getElementById('gifts-drawer');
+    drawer.hidden = false;
+    drawer.addEventListener('click', () => {
+        const open = drawer.getAttribute('aria-expanded') === 'true';
+        drawer.setAttribute('aria-expanded', String(!open));
+        drawer.setAttribute('aria-label', open ? 'Выдвинуть ящик комода' : 'Задвинуть ящик, из которого выглядывает кот');
+    });
+}
+
 function setUpGuestForm() {
     const binding = document.getElementById('guest-book-binding');
     const cover = document.getElementById('guest-book-cover');
     const title = document.getElementById('rsvp-title');
     const form = document.getElementById('guest-form');
-    const kitchen = document.getElementById('kitchen-options');
     const name = document.getElementById('guest-name');
     const nameError = document.getElementById('guest-name-error');
     const visit = form.querySelector('input[name="visit"]');
     const visitError = document.getElementById('guest-visit-error');
 
-    kitchen.hidden = false;
     binding.hidden = false;
     form.noValidate = true;
 
@@ -696,7 +868,7 @@ function setUpGuestForm() {
             'Присутствие: ' + attendance,
             'Ограничения по питанию: ' + (fields.get('allergy').trim() || 'Не указаны'),
             'Напитки: ' + (fields.getAll('drink').join(', ') || 'Не указаны'),
-            'Горячее: ' + (fields.getAll('hotDish').join(', ') || 'Не указано')
+            'Горячее: ' + (fields.get('hotDish') || 'Не указано')
         ].join('\n');
         const url = new URL('https://t.me/share/url');
         url.searchParams.set('url', 'https://wedding-vasya-masya.ru/');
@@ -710,10 +882,13 @@ setUpBackgroundMusic();
 setUpAssetPreloading();
 showWelcome();
 setUpFireworks();
-setUpDoor();
-setUpInvitation();
+const advanceOpeningScreen = setUpOpeningScreens();
+setUpDoor(advanceOpeningScreen);
+setUpInvitation(advanceOpeningScreen);
 setUpScreenScrolling();
 setUpRouteArrival();
 setUpScheduleTrail();
 setUpOutfitDeck();
+setUpKitchen();
 setUpGuestForm();
+setUpGiftsDrawer();
