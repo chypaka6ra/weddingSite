@@ -303,6 +303,23 @@ function showWelcome() {
     const seal = welcome.querySelector('.welcome-seal');
     const counter = document.getElementById('welcome-count');
     const main = document.querySelector('main');
+    const root = document.documentElement;
+    const captureViewport = () => {
+        const visual = window.visualViewport;
+        const width = Math.round(visual?.width || root.clientWidth || window.innerWidth);
+        const height = Math.round(visual?.height || window.innerHeight);
+        root.style.setProperty('--device-width', `${screen.width}px`);
+        root.style.setProperty('--device-height', `${screen.height}px`);
+        root.style.setProperty('--viewport-width', `${width}px`);
+        root.style.setProperty('--viewport-height', `${height}px`);
+        root.style.setProperty('--device-pixel-ratio', String(window.devicePixelRatio || 1));
+    };
+    captureViewport();
+    if (screen.orientation?.addEventListener) {
+        screen.orientation.addEventListener('change', captureViewport);
+    } else {
+        window.addEventListener('orientationchange', captureViewport);
+    }
 
     welcome.hidden = false;
     seal.hidden = true;
@@ -342,7 +359,10 @@ function setUpOpeningScreens() {
         if (active !== from) return false;
         active = next;
         applyLock();
-        if (next) history.replaceState(null, '', '#' + next.id);
+        if (next) {
+            history.replaceState(null, '', '#' + next.id);
+            next.scrollIntoView({ behavior: 'instant', block: 'start' });
+        }
         return true;
     }
 

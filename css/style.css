@@ -20,6 +20,8 @@
   --ink: #32271b;
   --line: #aa8553;
   --gutter: max(clamp(1rem, 5vw, 4rem), env(safe-area-inset-left), env(safe-area-inset-right));
+  --viewport-height: 100dvh;
+  --viewport-width: 100vw;
   font-family: Aniron, Georgia, "Times New Roman", serif;
   background: var(--forest);
   color: var(--ink);
@@ -50,11 +52,7 @@ html::-webkit-scrollbar { display: none; }
 html.is-opening-screen-locked,
 html.is-preview-open { overflow: hidden; overscroll-behavior: none; scroll-snap-type: none; }
 :where(main > header, main > section, .inside > section, .inside > footer) {
-  min-block-size: 100vh;
-  min-block-size: 100svh;
-  min-block-size: 100dvh;
-  scroll-snap-align: start;
-  scroll-snap-stop: normal;
+  min-block-size: var(--viewport-height, 100dvh);
 }
 :focus-visible { outline: 3px solid #b07534; outline-offset: 4px; }
 h1, h2, h3 { font-weight: normal; line-height: 1.08; text-wrap: balance; }
@@ -885,9 +883,7 @@ p + p { margin-top: 0.8em; }
 .wardrobe {
   display: grid;
   align-items: center;
-  min-height: 100vh;
-  min-height: 100svh;
-  min-height: 100dvh;
+  min-height: var(--viewport-height, 100dvh);
   height: auto;
   padding: clamp(1.25rem, 3vh, 2.5rem) var(--gutter);
   overflow: visible;
@@ -1188,13 +1184,13 @@ p + p { margin-top: 0.8em; }
 .kitchen {
   display: grid;
   place-items: center;
-  min-height: 100svh;
+  min-height: var(--viewport-height, 100dvh);
   background: #34261c;
 }
 .kitchen-scene {
   position: relative;
-  width: min(100%, calc(100svh * 841 / 1870));
-  height: 100svh;
+  width: min(100%, calc(var(--viewport-height, 100dvh) * 841 / 1870));
+  height: var(--viewport-height, 100dvh);
   container-type: size;
   background: #4b372a;
 }
@@ -1679,6 +1675,17 @@ p + p { margin-top: 0.8em; }
 html.is-loading { overflow: hidden; }
 
 @media (max-width: 42rem) {
+  .hero,
+  .doorstep,
+  .letter-room {
+    width: min(100%, var(--viewport-width, 100vw));
+    height: var(--viewport-height, 100dvh);
+    min-height: var(--viewport-height, 100dvh);
+    max-height: var(--viewport-height, 100dvh);
+    overflow: clip;
+    margin-inline: auto;
+  }
+  .letter-room { overflow: clip; }
   .letter-backdrop {
     width: max(100%, calc(100cqh * 2 / 3));
     aspect-ratio: 2 / 3;
@@ -1702,7 +1709,7 @@ html.is-loading { overflow: hidden; }
     width: 11%;
     height: 8%;
   }
-  .hero { --scene-x: 7%; --scene-y: 50%; height: 100vh; height: 100svh; height: 100dvh; }
+  .hero { --scene-x: 7%; --scene-y: 50%; height: var(--viewport-height, 100dvh); }
   .hero h1 span { display: block; }
   .hero h1 { line-height: 1; }
   .hero .eyebrow { font-size: clamp(.85rem, 3.65vw, 1.05rem); }
@@ -1714,11 +1721,8 @@ html.is-loading { overflow: hidden; }
     align-content: stretch;
     gap: 0;
     overflow: clip;
-    height: 100vh;
-    height: 100svh;
-    height: 100dvh;
-    min-height: 100svh;
-    min-height: 100dvh;
+    height: var(--viewport-height, 100dvh);
+    min-height: var(--viewport-height, 100dvh);
     padding-block: 0;
     background: #17271d;
   }
@@ -1765,8 +1769,8 @@ html.is-loading { overflow: hidden; }
   .doorway::after {
     background: linear-gradient(to bottom, #17271d62, transparent 17%, transparent 81%, #17271d5c);
   }
-  .letter-room { height: 100vh; height: 100svh; height: 100dvh; min-height: 100dvh; overflow: clip; }
-  .letter { height: 100vh; height: 100svh; height: 100dvh; }
+  .letter-room { height: var(--viewport-height, 100dvh); min-height: var(--viewport-height, 100dvh); overflow: clip; }
+  .letter { height: var(--viewport-height, 100dvh); }
   .rsvp-backdrop {
     inset: 0;
     height: 100%;
@@ -1787,10 +1791,8 @@ html.is-loading { overflow: hidden; }
   .route-section {
     position: relative;
     display: block;
-    height: 100vh;
-    height: 100dvh;
-    min-height: 100vh;
-    min-height: 100dvh;
+    height: var(--viewport-height, 100dvh);
+    min-height: var(--viewport-height, 100dvh);
     padding: 0;
     overflow: hidden;
     background: #241810;
@@ -1950,7 +1952,7 @@ html.is-loading { overflow: hidden; }
     aspect-ratio: 3 / 2;
     translate: none;
   }
-  .letter { height: 100svh; }
+  .letter { height: var(--viewport-height, 100dvh); }
   .letter-copy { gap: .35rem; padding: .65rem .8rem; }
   .letter-copy h2 { font-size: clamp(1.2rem, 5svh, 1.8rem); }
   .letter-copy > p { font-size: clamp(.68rem, 2.1svh, .8rem); line-height: 1.28; }
@@ -1958,8 +1960,8 @@ html.is-loading { overflow: hidden; }
   .route-section {
     position: relative;
     display: block;
-    height: 100svh;
-    min-height: 100svh;
+    height: var(--viewport-height, 100dvh);
+    min-height: var(--viewport-height, 100dvh);
     padding: 0;
     overflow: hidden;
     background: #241810;
