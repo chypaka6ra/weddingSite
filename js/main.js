@@ -354,6 +354,7 @@ function setUpOpeningScreens() {
     const hash = window.location.hash;
     let active = hash ? [hero, doorstep, letter].find(screen => '#' + screen.id === hash) : hero;
     let touchOrigin = null;
+    let transitioning = false;
 
     document.addEventListener('touchstart', event => {
         if (!active || event.touches.length !== 1) {
@@ -380,17 +381,42 @@ function setUpOpeningScreens() {
     }
 
     function advance(from, next) {
-        if (active !== from) return false;
-        active = next;
-        applyLock();
-        if (next) {
-            history.replaceState(null, '', '#' + next.id);
-            requestAnimationFrame(() => {
+        if (active !== from || transitioning) return false;
+        transitioning = true;
+        from.classList.add('is-fading-out');
+
+        window.setTimeout(() => {
+            active = next;
+            applyLock();
+            let placeholder;
+            if (next) {
+                history.replaceState(null, '', '#' + next.id);
+                placeholder = document.createElement('div');
+                placeholder.setAttribute('aria-hidden', 'true');
+                placeholder.style.height = String(from.getBoundingClientRect().height) + 'px';
+                from.after(placeholder);
+                from.classList.add('is-transition-overlay');
+                next.classList.add('is-fading-in');
                 next.scrollIntoView({ block: 'start', behavior: 'instant' });
-            });
-        }
+                requestAnimationFrame(() => {
+                    next.classList.remove('is-fading-in');
+                });
+            }
+
+            window.setTimeout(() => {
+                from.classList.remove('is-fading-out');
+                from.classList.remove('is-transition-overlay');
+                placeholder?.remove();
+                transitioning = false;
+            }, reducedMotion.matches ? 0 : 720);
+        }, reducedMotion.matches ? 0 : 360);
         return true;
     }
+    advance.unlock = screen => {
+        if (active !== screen) return;
+        active = null;
+        applyLock();
+    };
 
     if (active) applyLock();
 
@@ -460,22 +486,11 @@ function setUpInvitation(advanceOpeningScreen) {
         button.setAttribute('aria-expanded', 'true');
         const reveal = paper.getAnimations();
         await Promise.allSettled(reveal.map(animation => animation.finished));
-        advanceOpeningScreen(envelope.closest('#letter-room'));
         paper.inert = false;
+        advanceOpeningScreen.unlock(envelope.closest('#letter-room'));
         if (document.activeElement === button) heading.focus({ preventScroll: true });
         button.hidden = true;
         envelope.classList.add('is-read');
-        paper.tabIndex = 0;
-        paper.setAttribute('role', 'button');
-        paper.setAttribute('aria-label', 'Перейти к разделу «Как добраться»');
-        paper.classList.add('is-next-screen-link');
-        paper.addEventListener('click', () => { window.location.hash = '#route-section'; });
-        paper.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                window.location.hash = '#route-section';
-            }
-        });
     }, { once: true });
 }
 
@@ -824,7 +839,7 @@ function setUpKitchen() {
     document.getElementById('kitchen-scene-tip').hidden = false;
     sign.addEventListener('click', () => dialog.showModal());
     dialog.querySelector('.kitchen-menu-close').addEventListener('click', () => dialog.close());
-    dialog.querySelector('a[href="#rsvp"]').addEventListener('click', () => dialog.close());
+    dialog.querySelector('#kitchen-confirm').addEventListener('click', () => dialog.close());
 
     const dishButtons = dishInputs.map(input => addKitchenItem(input, dishes));
     const syncDishes = () => dishInputs.forEach((input, i) => {
