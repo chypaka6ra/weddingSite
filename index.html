@@ -17,7 +17,7 @@
     <span id="welcome-count">0%</span>
   </div>
   <main>
-    <header class="hero">
+    <header class="hero" id="hero">
       <img class="hero-scene" src="assets/shire-at-dusk-clear-sky.jpg" alt="" width="1536" height="1024" fetchpriority="high">
       <canvas class="hero-fireworks" id="hero-fireworks" aria-hidden="true"></canvas>
       <div class="hero-foreground" aria-hidden="true">
@@ -57,7 +57,10 @@
         <p>Заходите. За круглой дверью вас ждёт приглашение на наш самый важный праздник.</p>
       </div>
       <div class="doorway" id="doorway">
-        <img class="doorway-facade" src="assets/shire-cottage-entrance.jpg" alt="" width="1536" height="1024" decoding="async">
+        <picture>
+          <source media="(max-width: 42rem)" srcset="assets/shire-cottage-entrance-mobile.png" width="1024" height="1536">
+          <img class="doorway-facade" src="assets/shire-cottage-entrance.jpg" alt="" width="1536" height="1024" decoding="async">
+        </picture>
         <div class="doorway-opening">
           <button class="door" id="door" type="button" aria-label="Открыть круглую дверь" aria-controls="inside" aria-expanded="false" hidden>
             <span class="door-nails" aria-hidden="true">
@@ -80,43 +83,64 @@
     </section>
 
     <div class="inside" id="inside">
-      <section class="letter-room" aria-labelledby="letter-title">
+      <section class="letter-room" id="letter-room" aria-labelledby="letter-title">
         <div class="letter">
-          <div class="fireplace-effects" aria-hidden="true">
-            <span class="flame" style="--x: 24%; --size: 19%; --height: 47%; --sway: -16deg; --period: 1.15s; --delay: -0.64s"></span>
-            <span class="flame" style="--x: 36%; --size: 24%; --height: 69%; --sway: 13deg; --period: 1.46s; --delay: -0.9s"></span>
-            <span class="flame" style="--x: 51%; --size: 23%; --height: 86%; --sway: -12deg; --period: 1.67s; --delay: -0.33s"></span>
-            <span class="flame" style="--x: 66%; --size: 18%; --height: 61%; --sway: 17deg; --period: 1.29s; --delay: -0.78s"></span>
-            <span class="flame" style="--x: 77%; --size: 13%; --height: 38%; --sway: -10deg; --period: 0.93s; --delay: -0.2s"></span>
-            <span class="ember" style="--x: 29%; --drift: -1.6cqw; --period: 2.7s; --delay: -2.1s"></span>
-            <span class="ember" style="--x: 39%; --drift: 1.3cqw; --period: 3.9s; --delay: -0.6s"></span>
-            <span class="ember" style="--x: 46%; --drift: -0.8cqw; --period: 3.1s; --delay: -1.7s"></span>
-            <span class="ember" style="--x: 53%; --drift: 2cqw; --period: 4.2s; --delay: -2.4s"></span>
-            <span class="ember" style="--x: 57%; --drift: -0.5cqw; --period: 3.5s; --delay: -1.1s"></span>
-            <span class="ember" style="--x: 64%; --drift: -1.8cqw; --period: 3.7s; --delay: -3.2s"></span>
-            <span class="ember" style="--x: 72%; --drift: 1.1cqw; --period: 2.9s; --delay: -0.4s"></span>
+          <div class="letter-backdrop">
+            <div class="fireplace-effects" aria-hidden="true">
+              <span class="flame" style="--x: 24%; --size: 19%; --height: 47%; --sway: -16deg; --period: 1.15s; --delay: -0.64s"></span>
+              <span class="flame" style="--x: 36%; --size: 24%; --height: 69%; --sway: 13deg; --period: 1.46s; --delay: -0.9s"></span>
+              <span class="flame" style="--x: 51%; --size: 23%; --height: 86%; --sway: -12deg; --period: 1.67s; --delay: -0.33s"></span>
+              <span class="flame" style="--x: 66%; --size: 18%; --height: 61%; --sway: 17deg; --period: 1.29s; --delay: -0.78s"></span>
+              <span class="flame" style="--x: 77%; --size: 13%; --height: 38%; --sway: -10deg; --period: 0.93s; --delay: -0.2s"></span>
+              <span class="ember" style="--x: 29%; --drift: -1.6cqw; --period: 2.7s; --delay: -2.1s"></span>
+              <span class="ember" style="--x: 39%; --drift: 1.3cqw; --period: 3.9s; --delay: -0.6s"></span>
+              <span class="ember" style="--x: 46%; --drift: -0.8cqw; --period: 3.1s; --delay: -1.7s"></span>
+              <span class="ember" style="--x: 53%; --drift: 2cqw; --period: 4.2s; --delay: -2.4s"></span>
+              <span class="ember" style="--x: 57%; --drift: -0.5cqw; --period: 3.5s; --delay: -1.1s"></span>
+              <span class="ember" style="--x: 64%; --drift: -1.8cqw; --period: 3.7s; --delay: -3.2s"></span>
+              <span class="ember" style="--x: 72%; --drift: 1.1cqw; --period: 2.9s; --delay: -0.4s"></span>
+            </div>
+            <figure class="couple-frame" aria-label="Мария и Василий">
+              <img src="assets/maria-oil-portrait.png" alt="Мария" loading="lazy" decoding="async">
+              <img src="assets/vasily-oil-portrait.png" alt="Василий" loading="lazy" decoding="async">
+            </figure>
           </div>
-          <div class="portraits">
-            <figure><div class="portrait-art portrait-art--maria"><img src="assets/maria-oil-portrait.png" alt="Детский портрет Марии" loading="lazy" decoding="async"></div><figcaption>Мария</figcaption></figure>
-            <figure><div class="portrait-art portrait-art--vasily"><img src="assets/vasily-oil-portrait.png" alt="Детский портрет Василия" loading="lazy" decoding="async"></div><figcaption>Василий</figcaption></figure>
-          </div>
-          <div class="letter-copy">
-            <h2 id="letter-title" tabindex="-1">Мы женимся!</h2>
-            <p>Приглашаем вас разделить с нами этот день. Соберёмся за одним столом, поднимем бокалы и проведём вечер в кругу самых близких.</p>
-            <div class="date-card">
-              <p>Наш свадебный день</p>
-              <time datetime="2027-08-14">14.08.2027</time>
+          <div class="invitation-envelope" id="invitation-envelope">
+            <div class="envelope-flap" aria-hidden="true"><img class="envelope-seal" src="assets/wax-seal-miv.png" alt=""></div>
+            <div class="envelope-pocket" aria-hidden="true"></div>
+            <button type="button" class="envelope-button" id="envelope-button" aria-controls="invitation-paper" aria-expanded="false" hidden>Открыть приглашение</button>
+            <div class="letter-copy" id="invitation-paper">
+              <h2 id="letter-title" tabindex="-1">Мы женимся!</h2>
+              <p>Приглашаем вас разделить с нами этот день. Соберёмся за одним столом, поднимем бокалы и проведём вечер в кругу самых близких.</p>
+              <div class="date-card">
+                <p>Наш свадебный день</p>
+                <time datetime="2027-08-14">14.08.2027</time>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section class="route-section" aria-labelledby="route-title">
+      <section class="route-section" id="route-section" aria-labelledby="route-title">
         <h2 id="route-title">Как добраться</h2>
         <figure class="route-table">
           <div class="route-desk">
-            <img class="route-desk-scene" src="assets/bilbo-route-desk.jpg" alt="Старинная карта на письменном столе Бильбо" width="1536" height="1024" loading="lazy" decoding="async">
-            <a class="route-destination" href="https://yandex.com/maps/org/dachnyye_istorii/27784625478/" target="_blank" rel="noopener" aria-label="Дачные истории на Яндекс Картах, откроется в новой вкладке">
+            <div class="route-desk-picture">
+              <div class="route-desk-camera">
+                <picture class="route-desk-image">
+                  <source media="(max-width: 42rem)" srcset="assets/bilbo-route-desk-mobile.png" width="1024" height="1536">
+                  <img class="route-desk-scene" src="assets/bilbo-route-desk.jpg" alt="Старинная карта на письменном столе Бильбо" width="1536" height="1024" loading="lazy" decoding="async">
+                </picture>
+                <a class="route-schedule-mini" href="#schedule-section" aria-label="Программа вечера — перейти к расписанию">
+                  <img src="assets/evening-plan-parchment-ivory.png" alt="" width="1024" height="1536" loading="lazy" decoding="async">
+                  <span class="route-schedule-mini-copy">
+                    <strong>Программа вечера</strong>
+                    <span>15:00 · 16:00<br>17:00 · 23:50</span>
+                  </span>
+                </a>
+              </div>
+            </div>
+            <a class="route-destination" href="https://yandex.ru/maps/?mode=routes&amp;rtext=~55.338754%2C38.179885&amp;rtt=auto&amp;ruri=~ymapsbm1%3A%2F%2Forg%3Foid%3D27784625478" target="_blank" rel="noopener" aria-label="Построить автомобильный маршрут от вашего местоположения до площадки «Дачные истории» в Яндекс Картах, откроется в новой вкладке">
               <span class="route-destination-name">Дачные истории</span>
               <span class="route-pin" aria-hidden="true"></span>
             </a>
@@ -124,9 +148,9 @@
         </figure>
       </section>
 
-      <section class="section schedule-section" aria-labelledby="schedule-title">
+      <section class="section schedule-section" id="schedule-section" aria-labelledby="schedule-title">
+        <h2 id="schedule-title">Программа вечера</h2>
         <div class="schedule-parchment wrap">
-          <h2 id="schedule-title">Программа вечера</h2>
           <div class="schedule-route">
             <div class="schedule-trail" id="schedule-trail" aria-hidden="true"></div>
             <ol class="schedule">
@@ -139,12 +163,11 @@
         </div>
       </section>
 
-      <section class="wardrobe" aria-labelledby="details-title">
+      <section class="wardrobe wardrobe-cards-screen" id="wardrobe" aria-labelledby="details-title">
         <div class="wardrobe-content wrap">
           <h2 id="details-title">Детали праздника</h2>
           <div class="dress-code">
             <h3>Карточки для вдохновения</h3>
-            <p>Будем рады нарядам в палитре торжества.</p>
             <ul class="outfit-deck" id="outfit-deck" aria-label="Примеры нарядов">
               <li><img src="photos/dress-code/references/outfit-01.jpg" alt="Светлый льняной жилет и рубаха" loading="lazy" decoding="async"></li>
               <li><img src="photos/dress-code/references/outfit-02.jpg" alt="Красный корсаж и длинная тёмная юбка, вид спереди и сзади" loading="lazy" decoding="async"></li>
@@ -176,32 +199,36 @@
               <button type="button" class="button button-gold" id="next-outfit" aria-controls="outfit-deck">Дальше</button>
               <button type="button" class="button button-gold" id="shuffle-outfits" aria-controls="outfit-deck">Перемешать колоду</button>
             </div>
-            <div class="hobbit-wardrobe">
-              <h3>Что носят хоббиты</h3>
-              <div class="hobbit-wardrobe-columns">
-                <article>
-                  <h4>Мужской гардероб</h4>
-                  <ul>
-                    <li>Бриджи до колена и светлая рубаха с закатанными рукавами.</li>
-                    <li>Нарядный жилет с латунными пуговицами или шерстяной пиджак.</li>
-                  </ul>
-                </article>
-                <article>
-                  <h4>Женский гардероб</h4>
-                  <ul>
-                    <li>Длинные юбки и свободные платья в самых разнообразных оттенках.</li>
-                    <li>Блузы свободного кроя с широкими рукавами, корсажи на шнуровке, фартуки и шали, корсеты и жилеты.</li>
-                  </ul>
-                </article>
-              </div>
-              <p><strong>Ткани и детали:</strong> Лён, хлопок, шерсть и бархат. Образ дополнят подтяжки или шейный платок.</p>
-            </div>
-            <p>Пожалуйста, избегайте чёрного и ярких, насыщенных цветов.</p>
           </div>
         </div>
       </section>
 
-      <section class="kitchen" aria-labelledby="kitchen-title">
+      <section class="wardrobe wardrobe-description-screen" id="wardrobe-description" aria-labelledby="hobbit-title">
+        <div class="wardrobe-content wardrobe-description-content wrap">
+          <div class="hobbit-wardrobe">
+            <h2 id="hobbit-title">Что носят хоббиты</h2>
+            <div class="hobbit-wardrobe-columns">
+              <article>
+                <h3>Мужской гардероб</h3>
+                <ul>
+                  <li>Бриджи до колена и светлая рубаха с закатанными рукавами.</li>
+                  <li>Нарядный жилет с латунными пуговицами или шерстяной пиджак.</li>
+                </ul>
+              </article>
+              <article>
+                <h3>Женский гардероб</h3>
+                <ul>
+                  <li>Длинные юбки и свободные платья в самых разнообразных оттенках.</li>
+                  <li>Блузы свободного кроя с широкими рукавами, корсажи на шнуровке, фартуки и шали, корсеты и жилеты.</li>
+                </ul>
+              </article>
+            </div>
+            <p><strong>Ткани и детали:</strong> Лён, хлопок, шерсть и бархат. Образ дополнят подтяжки или шейный платок.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="kitchen" id="kitchen" aria-labelledby="kitchen-title">
         <div class="kitchen-menu wrap">
           <h2 id="kitchen-title">Кухня</h2>
           <p>Выберите горячее и напитки. Мы добавим ваши пожелания к ответу из Алой книги.</p>
@@ -334,12 +361,12 @@
           <noscript><p>Чтобы ответить, напишите Марии или Василию в Telegram.</p></noscript>
         </div>
       </section>
-      <section class="section gifts" aria-labelledby="gifts-title">
+      <section class="section gifts" id="gifts" aria-labelledby="gifts-title">
         <h2 id="gifts-title">Подарки</h2>
-        <p>Ваше присутствие и улыбки уже подарок. Вместо букета цветов мы будем рады цветочному сертификату или бутылочке шампанского.</p>
+        <p>Ваше присутствие и улыбки уже подарок. Вместо букета цветов мы будем рады бутылочке игристого сладкого вина.</p>
         <img class="gifts-scene" src="assets/shire-gifts-sideboard-v2.png" alt="" width="1672" height="941" loading="lazy" decoding="async">
+        <footer class="footer" id="footer"><p>С любовью,<br><span>Мария и Василий</span></p></footer>
       </section>
-      <footer class="footer"><p>С любовью,<br><span>Мария и Василий</span></p></footer>
     </div>
   </main>
 </body>

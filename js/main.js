@@ -167,6 +167,75 @@ function scrollVerticallyTo(element, center = false) {
     });
 }
 
+function setUpScreenScrolling() {
+    const screens = [...document.querySelectorAll('main > header, main > section, .inside > section, .inside > footer')];
+    let lockedUntil = 0;
+    let activeScreen;
+
+    const hashObserver = new IntersectionObserver((entries) => {
+        const current = entries
+            .filter(entry => entry.isIntersecting)
+            .sort((first, second) => second.intersectionRatio - first.intersectionRatio)[0];
+        if (!current || current.target === activeScreen || !current.target.id) return;
+        activeScreen = current.target;
+        history.replaceState(null, '', '#' + activeScreen.id);
+    }, { threshold: [0.35, 0.6, 0.85] });
+
+    screens.forEach(screen => hashObserver.observe(screen));
+
+    window.addEventListener('wheel', (event) => {
+        if (event.ctrlKey || event.shiftKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+        if (event.target.closest('dialog, textarea, select')) return;
+        if (performance.now() < lockedUntil) {
+            event.preventDefault();
+            return;
+        }
+
+        const viewport = document.documentElement.clientHeight;
+        const visible = screens.filter(screen => screen.getClientRects().length);
+        const index = visible.findIndex(screen => {
+            const { top, bottom } = screen.getBoundingClientRect();
+            return top <= viewport / 2 && bottom > viewport / 2;
+        });
+        if (index < 0) return;
+
+        const direction = Math.sign(event.deltaY);
+        const { top, bottom, height } = visible[index].getBoundingClientRect();
+        const hasRoom = direction > 0 ? bottom > viewport + 2 : top < -2;
+        if (height > viewport + 2 && hasRoom) return;
+
+        const next = visible[index + direction];
+        if (!next) return;
+        event.preventDefault();
+        lockedUntil = performance.now() + 600;
+        const bounds = next.getBoundingClientRect();
+        if (direction < 0 && bounds.height > viewport + 2) {
+            window.scrollTo({
+                top: window.scrollY + bounds.bottom - viewport,
+                behavior: reducedMotion.matches ? 'instant' : 'smooth'
+            });
+        } else {
+            scrollVerticallyTo(next);
+        }
+    }, { passive: false });
+}
+
+function setUpRouteArrival() {
+    const desk = document.querySelector('.route-desk');
+    const section = desk?.closest('.route-section');
+    if (!desk || !section || !('IntersectionObserver' in window)) {
+        desk?.classList.add('is-arriving');
+        return;
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        desk.classList.add('is-arriving');
+        observer.disconnect();
+    }, { threshold: 0.2 });
+    observer.observe(section);
+}
+
 function setUpBackgroundMusic() {
     const music = document.getElementById('background-music');
     const interaction = new AbortController();
@@ -228,7 +297,7 @@ function setUpDoor() {
     const doorway = document.getElementById('doorway');
     const inside = document.getElementById('inside');
     const help = document.getElementById('door-help');
-    const invitationTitle = document.getElementById('letter-title');
+    const invitationButton = document.getElementById('envelope-button');
     const invitation = inside.querySelector('.letter-room');
 
     door.hidden = false;
@@ -240,20 +309,61 @@ function setUpDoor() {
         if (door.getAttribute('aria-expanded') === 'true') return;
         doorway.classList.add('is-open');
         door.setAttribute('aria-expanded', 'true');
-        inside.hidden = false;
-        help.hidden = true;
-
-        if (document.activeElement === door) invitationTitle.focus({ preventScroll: true });
-        door.tabIndex = -1;
-        door.disabled = true;
 
         const swing = door.getAnimations().find(animation => animation.transitionProperty === 'transform');
         if (swing) await swing.finished.catch(() => {});
 
+        inside.hidden = false;
+        help.classList.add('is-dismissed');
+        if (document.activeElement === door) invitationButton.focus({ preventScroll: true });
+        door.disabled = true;
         scrollVerticallyTo(invitation);
     }
 
     door.addEventListener('click', openDoor);
+}
+
+function setUpInvitation() {
+    const envelope = document.getElementById('invitation-envelope');
+    const button = document.getElementById('envelope-button');
+    const paper = document.getElementById('invitation-paper');
+    const heading = document.getElementById('letter-title');
+
+    envelope.classList.add('is-interactive');
+    paper.inert = true;
+    button.hidden = false;
+
+    if ('IntersectionObserver' in window && !reducedMotion.matches) {
+        envelope.classList.add('is-waiting');
+        const observer = new IntersectionObserver(([entry]) => {
+            if (!entry.isIntersecting) return;
+            envelope.classList.remove('is-waiting');
+            observer.disconnect();
+        }, { threshold: .35 });
+        observer.observe(envelope);
+    }
+
+    button.addEventListener('click', async () => {
+        envelope.classList.add('is-open');
+        button.setAttribute('aria-expanded', 'true');
+        const reveal = paper.getAnimations();
+        await Promise.allSettled(reveal.map(animation => animation.finished));
+        paper.inert = false;
+        if (document.activeElement === button) heading.focus({ preventScroll: true });
+        button.hidden = true;
+        envelope.classList.add('is-read');
+        paper.tabIndex = 0;
+        paper.setAttribute('role', 'button');
+        paper.setAttribute('aria-label', 'Перейти к разделу «Как добраться»');
+        paper.classList.add('is-next-screen-link');
+        paper.addEventListener('click', () => scrollVerticallyTo(document.querySelector('.route-section')));
+        paper.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                scrollVerticallyTo(document.querySelector('.route-section'));
+            }
+        });
+    }, { once: true });
 }
 
 function setUpScheduleTrail() {
@@ -568,6 +678,9 @@ setUpBackgroundMusic();
 showWelcome();
 setUpFireworks();
 setUpDoor();
+setUpInvitation();
+setUpScreenScrolling();
+setUpRouteArrival();
 setUpScheduleTrail();
 setUpOutfitDeck();
 setUpGuestForm();
