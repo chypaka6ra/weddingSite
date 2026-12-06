@@ -559,6 +559,22 @@ p + p { margin-top: 0.8em; }
   background-blend-mode: normal, normal, normal, normal, soft-light, multiply, normal;
   clip-path: polygon(0 0, 100% 0, 99% 7%, 94% 19%, 54% 96%, 50% 100%, 46% 96%, 6% 19%, 1% 7%);
 }
+.envelope-flap::after {
+  position: absolute;
+  top: 97%;
+  left: 50%;
+  width: clamp(3.9546rem, 11.534cqh, 6.4263rem);
+  aspect-ratio: 1;
+  content: "";
+  border: 1px solid #73553536;
+  border-radius: 48% 52% 51% 49%;
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(-7deg);
+  background:
+    radial-gradient(circle, transparent 48%, #795c3b18 53%, #f7e7c76b 59%, #775b3c2b 64%, transparent 70%);
+  box-shadow: inset 0 0 .3rem #6b4c302b, 0 0 .12rem #fff2d16b;
+  transition: opacity .3s ease .18s;
+}
 .envelope-seal {
   position: absolute;
   left: 50%;
@@ -568,6 +584,7 @@ p + p { margin-top: 0.8em; }
   transform: translate(-50%, -50%) rotate(-7deg);
   filter: saturate(.82) brightness(.86) drop-shadow(.055rem .1rem .12rem #3b2111ba);
   object-fit: contain;
+  backface-visibility: hidden;
 }
 .envelope-button {
   position: absolute;
@@ -594,6 +611,7 @@ p + p { margin-top: 0.8em; }
   transform: rotateX(180deg);
   filter: drop-shadow(0 .05rem .1rem #39210f70);
 }
+.invitation-envelope.is-open .envelope-flap::after { opacity: 1; }
 .invitation-envelope.is-read :is(.envelope-flap, .envelope-pocket) { opacity: 0; }
 .letter-copy {
   position: absolute;
@@ -1707,7 +1725,6 @@ html.is-loading { overflow: hidden; }
   transform: translate(-50%, calc(-50% - 79px));
 }
 .letter-copy { transition: translate .65s ease; }
-.invitation-envelope.is-read + .letter-copy { translate: -50% min(12cqh, 7rem); }
 .fireplace-effects {
   top: 51%;
   left: 42.03%;
@@ -2029,7 +2046,7 @@ html.is-loading { overflow: hidden; }
 
 @media (max-width: 48rem) {
   .letter-copy {
-    top: 65%;
+    top: 54%;
     bottom: calc(20px + env(safe-area-inset-bottom, 0px));
     width: 95%;
     height: auto;

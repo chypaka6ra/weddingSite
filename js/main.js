@@ -30,6 +30,7 @@ function setUpFireworks() {
     const hues = [0, 86, 34, 278];
     const burstTimes = [0, .06, .125, .20, .30, .45, .68, 1, 1.3, 1.64];
     const burstRadii = [68, 115, 155, 209, 265, 380, 440, 520, 545, 570];
+    const tintedFrames = new Map();
     const lastBurstTime = burstTimes.at(-1);
     const emberDuration = .5;
     const emberOpacity = .65;
@@ -58,12 +59,50 @@ function setUpFireworks() {
         return { width, height, paths };
     }
 
-    function drawFrame(frame, x, y, scale, opacity) {
+    function hueShiftedFrame(frame, hue) {
+        const key = frame.join(',') + ':' + hue;
+        if (tintedFrames.has(key)) return tintedFrames.get(key);
+
+        const [left, top, width, height] = frame;
+        const tinted = document.createElement('canvas');
+        tinted.width = width;
+        tinted.height = height;
+        const tintedContext = tinted.getContext('2d', { willReadFrequently: true });
+        tintedContext.drawImage(sprite, left, top, width, height, 0, 0, width, height);
+
+        const pixels = tintedContext.getImageData(0, 0, width, height);
+        const radians = hue * Math.PI / 180;
+        const cosine = Math.cos(radians);
+        const sine = Math.sin(radians);
+        const matrix = [
+            .213 + cosine * .787 - sine * .213, .715 - cosine * .715 - sine * .715, .072 - cosine * .072 + sine * .928,
+            .213 - cosine * .213 + sine * .143, .715 + cosine * .285 + sine * .140, .072 - cosine * .072 - sine * .283,
+            .213 - cosine * .213 - sine * .787, .715 - cosine * .715 + sine * .715, .072 + cosine * .928 + sine * .072
+        ];
+        const data = pixels.data;
+        for (let index = 0; index < data.length; index += 4) {
+            const red = data[index];
+            const green = data[index + 1];
+            const blue = data[index + 2];
+            data[index] = matrix[0] * red + matrix[1] * green + matrix[2] * blue;
+            data[index + 1] = matrix[3] * red + matrix[4] * green + matrix[5] * blue;
+            data[index + 2] = matrix[6] * red + matrix[7] * green + matrix[8] * blue;
+        }
+        tintedContext.putImageData(pixels, 0, 0);
+
+        if (tintedFrames.size >= 16) tintedFrames.delete(tintedFrames.keys().next().value);
+        tintedFrames.set(key, tinted);
+        return tinted;
+    }
+
+    function drawFrame(frame, x, y, scale, opacity, hue) {
         const [left, top, width, height, centerX, centerY] = frame;
         context.globalAlpha = opacity;
-        context.drawImage(sprite, left, top, width, height,
-            x + (left - centerX) * scale, y + (top - centerY) * scale,
-            width * scale, height * scale);
+        const destinationX = x + (left - centerX) * scale;
+        const destinationY = y + (top - centerY) * scale;
+        context.filter = 'none';
+        context.drawImage(hueShiftedFrame(frame, hue),
+            destinationX, destinationY, width * scale, height * scale);
     }
 
     function draw(now) {
@@ -92,7 +131,6 @@ function setUpFireworks() {
             if (offset < 0) return;
             const time = offset % cycle;
             const hue = hues[(index + Math.floor(offset / cycle)) % hues.length];
-            context.filter = `hue-rotate(${hue}deg)`;
             if (time < launchTime) {
                 const progress = time / launchTime;
                 const rocketX = originX + dx * progress;
@@ -101,7 +139,7 @@ function setUpFireworks() {
                 context.save();
                 context.translate(rocketX, rocketY);
                 context.rotate(heading + Math.PI * .39);
-                drawFrame(launch, 0, 0, scale, Math.min(1, progress * 5));
+                drawFrame(launch, 0, 0, scale, Math.min(1, progress * 5), hue);
                 context.restore();
                 return;
             }
@@ -112,7 +150,7 @@ function setUpFireworks() {
                 if (progress >= 1) return;
                 const drop = Math.min(height * .025, 20) * progress * progress;
                 const fade = progress * progress * (3 - 2 * progress);
-                drawFrame(frames.at(-1), x, y + drop, scale, emberOpacity * (1 - fade));
+                drawFrame(frames.at(-1), x, y + drop, scale, emberOpacity * (1 - fade), hue);
                 return;
             }
             const next = burstTimes.findIndex(point => point > age);
@@ -123,8 +161,8 @@ function setUpFireworks() {
             const radius = burstRadii[previous] + (burstRadii[next] - burstRadii[previous]) * progress;
             const fade = Math.max(0, (age - .8) / (lastBurstTime - .8));
             const opacity = 1 - (1 - emberOpacity) * fade * fade * (3 - 2 * fade);
-            drawFrame(frames[previous], x, y, scale * radius / burstRadii[previous], opacity * (1 - blend));
-            drawFrame(frames[next], x, y, scale * radius / burstRadii[next], opacity * blend);
+            drawFrame(frames[previous], x, y, scale * radius / burstRadii[previous], opacity * (1 - blend), hue);
+            drawFrame(frames[next], x, y, scale * radius / burstRadii[next], opacity * blend, hue);
         });
         request = requestAnimationFrame(draw);
     }
