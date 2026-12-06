@@ -486,7 +486,7 @@ p + p { margin-top: 0.8em; }
   position: absolute;
   left: 50%;
   bottom: clamp(1.6rem, 6cqh, 4.5rem);
-  width: min(100% - var(--gutter) * 2, 11rem, 27.5cqh);
+  width: min(100% - var(--gutter) * 2, 16.5rem, 41.25cqh);
   aspect-ratio: 1.46;
   --envelope-fiber: url("../assets/evening-plan-parchment.png") center / 245% auto;
   --envelope-wear:
@@ -563,7 +563,7 @@ p + p { margin-top: 0.8em; }
   position: absolute;
   left: 50%;
   top: 97%;
-  width: clamp(2.6364rem, 7.6895cqh, 4.2842rem);
+  width: clamp(3.9546rem, 11.534cqh, 6.4263rem);
   height: auto;
   transform: translate(-50%, -50%) rotate(-7deg);
   filter: saturate(.82) brightness(.86) drop-shadow(.055rem .1rem .12rem #3b2111ba);
@@ -2029,18 +2029,20 @@ html.is-loading { overflow: hidden; }
 
 @media (max-width: 48rem) {
   .letter-copy {
-    top: 52%;
-    bottom: auto;
-    max-height: calc(48% - env(safe-area-inset-bottom, 0px));
+    top: 65%;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    width: 95%;
+    height: auto;
+    max-height: none;
     overflow-y: auto;
-    gap: .22rem;
-    padding: .45rem .7rem;
+    gap: .14rem;
+    padding: .35rem 2.5%;
     overscroll-behavior: contain;
   }
-  .letter-copy h2 { font-size: clamp(.85rem, 3.8svh, 1.1rem); }
-  .letter-copy > p { font-size: clamp(.58rem, 2.1svh, .7rem); line-height: 1.18; }
-  .date-card { gap: .12em; font-size: .62rem; }
-  .date-card time { font-size: clamp(.95rem, 3.5svh, 1.2rem); }
+  .letter-copy h2 { font-size: clamp(.82rem, 3.5svh, 1rem); line-height: 1.02; }
+  .letter-copy > p { width: 100%; font-size: clamp(.56rem, 1.95svh, .66rem); line-height: 1.08; }
+  .date-card { gap: .08em; font-size: .58rem; line-height: 1.05; }
+  .date-card time { font-size: clamp(.9rem, 3.2svh, 1.1rem); line-height: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
