@@ -486,7 +486,7 @@ p + p { margin-top: 0.8em; }
   position: absolute;
   left: 50%;
   bottom: clamp(1.6rem, 6cqh, 4.5rem);
-  width: min(100% - var(--gutter) * 2, 22rem, 55cqh);
+  width: min(100% - var(--gutter) * 2, 11rem, 27.5cqh);
   aspect-ratio: 1.46;
   --envelope-fiber: url("../assets/evening-plan-parchment.png") center / 245% auto;
   --envelope-wear:
@@ -563,7 +563,7 @@ p + p { margin-top: 0.8em; }
   position: absolute;
   left: 50%;
   top: 97%;
-  width: clamp(5.2728rem, 15.379cqh, 8.5683rem);
+  width: clamp(2.6364rem, 7.6895cqh, 4.2842rem);
   height: auto;
   transform: translate(-50%, -50%) rotate(-7deg);
   filter: saturate(.82) brightness(.86) drop-shadow(.055rem .1rem .12rem #3b2111ba);
@@ -610,6 +610,7 @@ p + p { margin-top: 0.8em; }
   filter: drop-shadow(0 .3rem .44rem #241208a0);
   text-align: center;
 }
+
 .letter-copy::before {
   position: absolute;
   inset: 0;
@@ -627,12 +628,12 @@ p + p { margin-top: 0.8em; }
     1.3% 57%, .6% 46%, 1.2% 34%, .35% 23%, 1.3% 14%, .5% 7%
   );
 }
-.invitation-envelope.is-interactive:not(.is-open) .letter-copy {
+.invitation-envelope.is-interactive:not(.is-open) + .letter-copy {
   visibility: hidden;
   transform: translateY(65%);
   clip-path: inset(0 0 100% 0);
 }
-.invitation-envelope.is-open .letter-copy {
+.invitation-envelope.is-open + .letter-copy {
   animation: invitation-rise .85s cubic-bezier(.22, .61, .26, 1) .38s both;
 }
 @keyframes invitation-rise {
@@ -1706,7 +1707,7 @@ html.is-loading { overflow: hidden; }
   transform: translate(-50%, calc(-50% - 79px));
 }
 .letter-copy { transition: translate .65s ease; }
-.invitation-envelope.is-read .letter-copy { translate: -50% min(12cqh, 7rem); }
+.invitation-envelope.is-read + .letter-copy { translate: -50% min(12cqh, 7rem); }
 .fireplace-effects {
   top: 51%;
   left: 42.03%;
@@ -2026,9 +2027,25 @@ html.is-loading { overflow: hidden; }
 .kitchen-choices fieldset:first-child { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 #kitchen-options fieldset:first-child label { min-width: 0; gap: .2rem; font-size: .78rem; }
 
+@media (max-width: 48rem) {
+  .letter-copy {
+    top: 52%;
+    bottom: auto;
+    max-height: calc(48% - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    gap: .22rem;
+    padding: .45rem .7rem;
+    overscroll-behavior: contain;
+  }
+  .letter-copy h2 { font-size: clamp(.85rem, 3.8svh, 1.1rem); }
+  .letter-copy > p { font-size: clamp(.58rem, 2.1svh, .7rem); line-height: 1.18; }
+  .date-card { gap: .12em; font-size: .62rem; }
+  .date-card time { font-size: clamp(.95rem, 3.5svh, 1.2rem); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .invitation-envelope, .envelope-flap, .envelope-pocket, .letter-copy { transition: none; }
-  .invitation-envelope.is-open .letter-copy { animation: none; }
+  .invitation-envelope.is-open + .letter-copy { animation: none; }
   html { scroll-behavior: auto; }
   .welcome, .door, .door::before, .guest-book-binding, .guest-book-cover { transition: none; }
   .guest-book-binding.is-opening .guest-book-leaf { animation: none; }
