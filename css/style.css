@@ -1703,6 +1703,7 @@ html.is-loading { overflow: hidden; }
 .couple-frame {
   top: 37.5%;
   width: min(36cqw, 18cqh);
+  transform: translate(-50%, calc(-50% - 79px));
 }
 .letter-copy { transition: translate .65s ease; }
 .invitation-envelope.is-read .letter-copy { translate: -50% min(12cqh, 7rem); }
