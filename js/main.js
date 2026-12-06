@@ -173,6 +173,7 @@ function setUpScreenScrolling() {
 
 async function setUpAssetPreloading(onFontReady, onProgress) {
     const screens = [...document.querySelectorAll('main > header, main > section, .inside > section, .inside > footer')];
+    for (const image of document.images) image.loading = 'eager';
     const groups = [];
     const seen = new Set();
     const add = (list, source) => {
@@ -198,6 +199,8 @@ async function setUpAssetPreloading(onFontReady, onProgress) {
             } else if (element.tagName === 'SOURCE') add(assets, element.src || element.getAttribute('src'));
             if (element.classList.length || element.hasAttribute('style')) {
                 addBackground(assets, getComputedStyle(element).backgroundImage);
+                addBackground(assets, getComputedStyle(element, '::before').backgroundImage);
+                addBackground(assets, getComputedStyle(element, '::after').backgroundImage);
             }
         }
         if (screen.id === 'hero' && document.getElementById('hero-fireworks')) add(assets, 'assets/firework-frames.png');
@@ -215,8 +218,18 @@ async function setUpAssetPreloading(onFontReady, onProgress) {
     let completed = 0;
     const report = () => onProgress(total ? completed / total : 1);
 
+    async function decodeImage(url) {
+        if (!/\.(?:avif|gif|jpe?g|png|svg|webp)$/i.test(new URL(url).pathname)) return;
+        const image = new Image();
+        image.src = url;
+        try {
+            await image.decode();
+        } catch { /* continue if an optional image cannot be decoded */ }
+    }
+
     async function download(url) {
         if (location.protocol === 'file:') {
+            await decodeImage(url);
             completed += 1;
             report();
             return;
@@ -230,6 +243,7 @@ async function setUpAssetPreloading(onFontReady, onProgress) {
                 } else await response.arrayBuffer();
             }
         } catch { /* continue if an optional asset is unavailable */ }
+        await decodeImage(url);
         completed += 1;
         report();
     }
@@ -351,8 +365,10 @@ function setUpOpeningScreens() {
     const doorstep = document.getElementById('doorstep');
     const letter = document.getElementById('letter-room');
     const screens = document.querySelectorAll('main > header, main > section, .inside > section, .inside > footer');
-    const hash = window.location.hash;
-    let active = hash ? [hero, doorstep, letter].find(screen => '#' + screen.id === hash) : hero;
+    history.scrollRestoration = 'manual';
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+    window.scrollTo(0, 0);
+    let active = hero;
     let touchOrigin = null;
     let transitioning = false;
 
@@ -396,11 +412,7 @@ function setUpOpeningScreens() {
                 placeholder.style.height = String(from.getBoundingClientRect().height) + 'px';
                 from.after(placeholder);
                 from.classList.add('is-transition-overlay');
-                next.classList.add('is-fading-in');
                 next.scrollIntoView({ block: 'start', behavior: 'instant' });
-                requestAnimationFrame(() => {
-                    next.classList.remove('is-fading-in');
-                });
             }
 
             window.setTimeout(() => {
@@ -877,25 +889,17 @@ function addKitchenItem(input, collection) {
 
 function setUpGiftsDrawer() {
     const drawer = document.getElementById('gifts-drawer');
-    let tailTimer = 0;
 
     drawer.hidden = false;
-    drawer.classList.add('has-peeking-tail');
-
     drawer.addEventListener('click', () => {
         const open = drawer.getAttribute('aria-expanded') === 'true';
-        window.clearTimeout(tailTimer);
         drawer.setAttribute('aria-expanded', String(!open));
-
-        if (open) {
-            drawer.setAttribute('aria-label', '\u041f\u0440\u0438\u043e\u0442\u043a\u0440\u044b\u0442\u044c \u044f\u0449\u0438\u043a');
-            drawer.classList.remove('has-peeking-tail');
-            tailTimer = window.setTimeout(() => drawer.classList.add('has-peeking-tail'), 2000);
-            return;
-        }
-
-        drawer.setAttribute('aria-label', '\u0417\u0430\u043a\u0440\u044b\u0442\u044c \u044f\u0449\u0438\u043a \u0441 \u043a\u043e\u0442\u043e\u043c');
-        drawer.classList.remove('has-peeking-tail');
+        drawer.setAttribute(
+            'aria-label',
+            open
+                ? '\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u044f\u0449\u0438\u043a \u0441 \u043a\u043e\u0442\u043e\u043c'
+                : '\u0417\u0430\u043a\u0440\u044b\u0442\u044c \u044f\u0449\u0438\u043a'
+        );
     });
 }
 
