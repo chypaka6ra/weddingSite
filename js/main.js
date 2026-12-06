@@ -476,29 +476,14 @@ function setUpOpeningScreens() {
     function advance(from, next) {
         if (active !== from || transitioning) return false;
         transitioning = true;
-        from.classList.add('is-fading-out');
-
-        window.setTimeout(() => {
-            active = next;
-            applyLock();
-            let placeholder;
-            if (next) {
-                history.replaceState(null, '', '#' + next.id);
-                placeholder = document.createElement('div');
-                placeholder.setAttribute('aria-hidden', 'true');
-                placeholder.style.height = String(from.getBoundingClientRect().height) + 'px';
-                from.after(placeholder);
-                from.classList.add('is-transition-overlay');
-                next.scrollIntoView({ block: 'start', behavior: 'instant' });
-            }
-
-            window.setTimeout(() => {
-                from.classList.remove('is-fading-out');
-                from.classList.remove('is-transition-overlay');
-                placeholder?.remove();
-                transitioning = false;
-            }, reducedMotion.matches ? 0 : 720);
-        }, reducedMotion.matches ? 0 : 360);
+        active = next;
+        applyLock();
+        history.replaceState(null, '', '#' + next.id);
+        next.scrollIntoView({
+            block: 'start',
+            behavior: reducedMotion.matches ? 'instant' : 'smooth'
+        });
+        window.setTimeout(() => { transitioning = false; }, reducedMotion.matches ? 0 : 800);
         return true;
     }
     advance.unlock = screen => {
