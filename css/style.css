@@ -2053,7 +2053,7 @@ html.is-loading { overflow: hidden; }
     max-height: none;
     overflow-y: auto;
     gap: .14rem;
-    padding: .35rem 2.5%;
+    padding: .65rem 2.5% .35rem;
     overscroll-behavior: contain;
   }
   .letter-copy h2 { font-size: clamp(.82rem, 3.5svh, 1rem); line-height: 1.02; }
