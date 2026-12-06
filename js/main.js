@@ -250,7 +250,7 @@ function setUpScreenScrolling() {
 
 async function setUpAssetPreloading(onFontReady, onProgress) {
     const screens = [...document.querySelectorAll('main > header, main > section, .inside > section, .inside > footer')];
-    for (const image of document.images) image.loading = 'eager';
+    for (const image of document.images) image.loading = 'lazy';
     const groups = [];
     const seen = new Set();
     const add = (list, source) => {
@@ -285,13 +285,23 @@ async function setUpAssetPreloading(onFontReady, onProgress) {
         groups.push(assets);
     }
 
+    for (const screen of screens.slice(0, 3)) {
+        screen.querySelectorAll('img').forEach(image => { image.loading = 'eager'; });
+    }
+
     const fonts = [
         new URL('assets/fonts/aniron/anirm___.ttf', document.baseURI).href,
         new URL('assets/fonts/aniron/anirb___.ttf', document.baseURI).href
     ];
     const music = document.getElementById('background-music');
     const musicUrl = music ? new URL(music.getAttribute('src'), document.baseURI).href : null;
-    const total = fonts.length + (musicUrl ? 1 : 0) + groups.reduce((count, group) => count + group.length, 0);
+    const criticalGroups = groups.slice(0, 3);
+    const backgroundGroups = groups.slice(3);
+    const deferredHeroAssets = groups[0]?.filter(url => /firework-frames\.png$/i.test(new URL(url).pathname)) || [];
+    if (deferredHeroAssets.length) {
+        groups[0] = groups[0].filter(url => !deferredHeroAssets.includes(url));
+    }
+    const total = fonts.length + criticalGroups.reduce((count, group) => count + group.length, 0);
     let completed = 0;
     const report = () => onProgress(total ? completed / total : 1);
 
@@ -347,9 +357,19 @@ async function setUpAssetPreloading(onFontReady, onProgress) {
     } catch { /* use the site's fallback font if Aniron cannot be loaded */ }
     onFontReady();
 
-    if (musicUrl) await download(musicUrl);
-    for (const group of groups) {
-        await Promise.all(group.map(download));
+    await Promise.all(criticalGroups.flatMap(group => group.map(download)));
+
+    const loadBackgroundAssets = async () => {
+        if (musicUrl) await download(musicUrl);
+        for (const group of [...backgroundGroups, deferredHeroAssets]) {
+            await Promise.all(group.map(download));
+        }
+    };
+    const scheduleBackgroundAssets = () => { void loadBackgroundAssets(); };
+    if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(scheduleBackgroundAssets, { timeout: 1500 });
+    } else {
+        window.setTimeout(scheduleBackgroundAssets, 300);
     }
 }
 
