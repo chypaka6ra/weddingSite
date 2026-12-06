@@ -909,6 +909,15 @@ p + p { margin-top: 0.8em; }
 @media (max-width: 21rem) {
   .wardrobe-cards-screen h2 { font-size: clamp(1.55rem, 10vw, 2rem); }
 }
+
+@media (max-width: 48rem) {
+  .wardrobe {
+    height: var(--viewport-height, 100dvh);
+    min-height: var(--viewport-height, 100dvh);
+    overflow: hidden;
+    background-size: 100% 100%;
+  }
+}
 .dress-code h3 { margin: .5rem 0 .35rem; color: #f0ca7a; }
 .dress-code p { max-width: 49ch; margin-inline: auto; }
 
@@ -1700,7 +1709,7 @@ html.is-loading { overflow: hidden; }
 .letter-backdrop {
   width: max(100%, calc(100cqh * var(--backdrop-ratio)));
   aspect-ratio: var(--backdrop-ratio);
-  background-image: url("../assets/wedding-invitation-hearth-mobile-1320x2868.png");
+  background-image: url("../assets/wedding-invitation-hearth-mobile-recomposed.png");
 }
 .letter-candles > span {
   top: var(--mobile-y);
@@ -1715,7 +1724,7 @@ html.is-loading { overflow: hidden; }
 .letter-copy { transition: translate .65s ease; }
 .invitation-envelope.is-read .letter-copy { translate: -50% min(12cqh, 7rem); }
 .fireplace-effects {
-  top: 60%;
+  top: 51%;
   left: 42.03%;
   width: 15.93%;
   height: 8%;
@@ -1788,7 +1797,7 @@ html.is-loading { overflow: hidden; }
   max-height: none;
   background-color: #422619;
   background-image: linear-gradient(180deg, #26161050, transparent 22% 70%, #422619), url("../assets/shire-writing-desk-mobile-long-quill-recolored-1320x2868.png");
-  background-size: 100% 100%, cover;
+  background-size: 100% 100%, 100% 100%;
   background-position: center, center;
   background-repeat: no-repeat;
 }

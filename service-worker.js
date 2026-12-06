@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shire-invitation-assets-v1';
+const CACHE_NAME = 'shire-invitation-assets-v2';
 const ASSET_PATH = /\.(?:avif|gif|jpe?g|png|svg|webp|mp3|ogg|ttf|woff2?)$/i;
 
 self.addEventListener('install', event => {

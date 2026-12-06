@@ -215,16 +215,16 @@ function setUpScreenScrolling() {
         }
         gesture.vertical = true;
         event.preventDefault();
-        if (dy >= 48) {
+        if (dy >= 48 && !gesture.triggered) {
             stepScreen(touch.clientY < gesture.y ? 1 : -1);
-            gesture = undefined;
+            gesture.triggered = true;
         }
     }, { passive: false });
 
     document.addEventListener('touchend', event => {
         const start = gesture;
         gesture = undefined;
-        if (!start?.vertical || !swipeEnabled()) return;
+        if (!start?.vertical || start.triggered || !swipeEnabled()) return;
 
         const touch = event.changedTouches[0];
         const dx = touch.clientX - start.x;
