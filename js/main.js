@@ -877,11 +877,25 @@ function addKitchenItem(input, collection) {
 
 function setUpGiftsDrawer() {
     const drawer = document.getElementById('gifts-drawer');
+    let tailTimer = 0;
+
     drawer.hidden = false;
+    drawer.classList.add('has-peeking-tail');
+
     drawer.addEventListener('click', () => {
         const open = drawer.getAttribute('aria-expanded') === 'true';
+        window.clearTimeout(tailTimer);
         drawer.setAttribute('aria-expanded', String(!open));
-        drawer.setAttribute('aria-label', open ? 'Выдвинуть ящик комода' : 'Задвинуть ящик, из которого выглядывает кот');
+
+        if (open) {
+            drawer.setAttribute('aria-label', '\u041f\u0440\u0438\u043e\u0442\u043a\u0440\u044b\u0442\u044c \u044f\u0449\u0438\u043a');
+            drawer.classList.remove('has-peeking-tail');
+            tailTimer = window.setTimeout(() => drawer.classList.add('has-peeking-tail'), 2000);
+            return;
+        }
+
+        drawer.setAttribute('aria-label', '\u0417\u0430\u043a\u0440\u044b\u0442\u044c \u044f\u0449\u0438\u043a \u0441 \u043a\u043e\u0442\u043e\u043c');
+        drawer.classList.remove('has-peeking-tail');
     });
 }
 
