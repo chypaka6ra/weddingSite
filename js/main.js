@@ -158,6 +158,79 @@ function setUpFireworks() {
 function setUpScreenScrolling() {
     const screens = [...document.querySelectorAll('main > header, main > section, .inside > section, .inside > footer')];
     let activeScreen;
+    let gesture;
+    let scrollTarget;
+    let scrollStartedAt;
+
+    function swipeEnabled() {
+        return !document.documentElement.matches('.is-loading, .is-opening-screen-locked')
+            && !document.querySelector('dialog[open]');
+    }
+
+    function stepScreen(direction) {
+        const page = document.scrollingElement;
+        const viewport = page.clientHeight;
+        const maxScroll = Math.max(0, page.scrollHeight - viewport);
+        const position = window.scrollY;
+        const bounds = screens.map(screen => {
+            const rect = screen.getBoundingClientRect();
+            const top = rect.top + position;
+            return { top: Math.min(top, maxScroll), bottom: Math.min(top + rect.height - viewport, maxScroll) };
+        });
+        const index = bounds.findLastIndex(screen => screen.top <= position + 2);
+        if (index < 0) return;
+
+        const current = bounds[index];
+        const next = bounds[index + direction];
+        const destination = direction > 0
+            ? (position < current.bottom - 2 ? Math.min(position + viewport, current.bottom) : next?.top)
+            : (position > current.top + 2 ? Math.max(position - viewport, current.top) : next && Math.max(next.top, next.bottom));
+        if (destination === undefined) return;
+
+        scrollTarget = destination;
+        scrollStartedAt = performance.now();
+        window.scrollTo({ top: destination, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+    }
+
+    document.addEventListener('touchstart', event => {
+        gesture = undefined;
+        if (event.touches.length !== 1 || !swipeEnabled()) return;
+        if (event.target.closest('input, textarea, select, [contenteditable]')) return;
+        const form = event.target.closest('#guest-form');
+        if (form && form.scrollHeight > form.clientHeight) return;
+
+        const { clientX: x, clientY: y } = event.touches[0];
+        gesture = { x, y, vertical: false };
+    }, { passive: true });
+
+    document.addEventListener('touchmove', event => {
+        if (!gesture || event.touches.length !== 1) return;
+        const touch = event.touches[0];
+        const dx = Math.abs(touch.clientX - gesture.x);
+        const dy = Math.abs(touch.clientY - gesture.y);
+        if (!dx && !dy) return;
+        if (!event.cancelable || (!gesture.vertical && dy <= dx)) {
+            gesture = undefined;
+            return;
+        }
+        gesture.vertical = true;
+        event.preventDefault();
+    }, { passive: false });
+
+    document.addEventListener('touchend', event => {
+        const start = gesture;
+        gesture = undefined;
+        if (!start?.vertical || !swipeEnabled()) return;
+
+        const touch = event.changedTouches[0];
+        const dx = touch.clientX - start.x;
+        const dy = touch.clientY - start.y;
+        if (Math.abs(dy) < 30 || Math.abs(dy) < Math.abs(dx) * 1.25) return;
+        if (performance.now() - scrollStartedAt < 700 && Math.abs(window.scrollY - scrollTarget) > 2) return;
+        stepScreen(dy < 0 ? 1 : -1);
+    }, { passive: true });
+
+    document.addEventListener('touchcancel', () => { gesture = undefined; }, { passive: true });
 
     const hashObserver = new IntersectionObserver((entries) => {
         const current = entries
