@@ -1,0 +1,17 @@
+{
+  "name": "Мария и Василий · Свадьба в духе Шира",
+  "short_name": "Свадьба Марии и Василия",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#17271d",
+  "theme_color": "#17271d",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

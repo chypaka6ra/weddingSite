@@ -2,7 +2,7 @@ const CACHE_NAME = 'shire-invitation-assets-v1';
 const ASSET_PATH = /\.(?:avif|gif|jpe?g|png|svg|webp|mp3|ogg|ttf|woff2?)$/i;
 
 self.addEventListener('install', event => {
-    const shell = ['index.html', 'css/style.css', 'js/main.js', 'favicon.svg']
+    const shell = ['index.html', 'css/style.css', 'js/main.js', 'favicon.svg', 'manifest.webmanifest']
         .map(path => new URL(path, self.registration.scope).href);
     event.waitUntil(
         caches.open(CACHE_NAME)

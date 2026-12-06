@@ -215,6 +215,10 @@ function setUpScreenScrolling() {
         }
         gesture.vertical = true;
         event.preventDefault();
+        if (dy >= 48) {
+            stepScreen(touch.clientY < gesture.y ? 1 : -1);
+            gesture = undefined;
+        }
     }, { passive: false });
 
     document.addEventListener('touchend', event => {
